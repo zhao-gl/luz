@@ -1,0 +1,47 @@
+[package]
+name = "lumen-notes"
+version = "0.1.0"
+description = "Lumen - a local-first Markdown notebook"
+authors = ["Lumen"]
+edition = "2021"
+rust-version = "1.77.2"
+
+[lib]
+name = "lumen_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+# `custom-protocol` tells the tauri build script to compile WITHOUT the `dev`
+# cfg alias. That is what makes Tauri serve the embedded `frontendDist` assets
+# through the `tauri://` custom protocol instead of loading `devUrl` over the
+# network. Without it, `dev = !custom_protocol` is always true and the window
+# points at http://localhost:1420 -> blank screen whenever that dev server is
+# not reachable. The Tauri CLI passes this feature automatically for
+# `tauri build`; declaring it here also lets plain `cargo build
+# --features custom-protocol` produce a fully self-contained binary.
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# --- core engine (runs the expensive work off the UI thread) ---
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html", "serde"] }
+walkdir = "2"
+notify = "6"
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+parking_lot = "0.12"
+regex = "1"
+
+[profile.release]
+codegen-units = 1
+lto = true
+strip = true

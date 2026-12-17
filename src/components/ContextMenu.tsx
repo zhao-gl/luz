@@ -1,0 +1,58 @@
+import { useEffect } from "react";
+import { Icon } from "./Icon";
+import { useAppStore } from "@/store/useAppStore";
+
+export function ContextMenu() {
+  const menu = useAppStore((s) => s.ctxMenu);
+  const close = useAppStore((s) => s.closeCtxMenu);
+
+  useEffect(() => {
+    if (!menu) return;
+    const onDown = (e: MouseEvent) => {
+      if (!(e.target as HTMLElement).closest(".ctx-menu")) close();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    window.addEventListener("mousedown", onDown, true);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("mousedown", onDown, true);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menu, close]);
+
+  if (!menu) return null;
+
+  const estimatedHeight = menu.items.length * 30 + 16;
+  const left = Math.min(menu.x, window.innerWidth - 196);
+  const top = Math.min(menu.y, window.innerHeight - estimatedHeight - 8);
+
+  return (
+    <div
+      className="ctx-menu"
+      role="menu"
+      style={{ left, top }}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      {menu.items.map((item, i) =>
+        item.divider ? (
+          <div className="ctx-sep" key={`div-${i}`} />
+        ) : (
+          <button
+            key={item.label ?? i}
+            className={`ctx-item ${item.danger ? "danger" : ""}`}
+            role="menuitem"
+            onClick={() => {
+              close();
+              item.onClick?.();
+            }}
+          >
+            {item.icon ? <Icon name={item.icon} size={14} /> : <span style={{ width: 14 }} />}
+            <span>{item.label}</span>
+          </button>
+        )
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,12 @@
+[source.crates-io]
+replace-with = "rsproxy"
+
+[source.rsproxy]
+registry = "sparse+https://rsproxy.cn/index/"
+
+[http]
+multiplexing = false
+check-revoke = false
+
+[net]
+git-fetch-with-cli = true

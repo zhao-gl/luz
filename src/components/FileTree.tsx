@@ -1,0 +1,91 @@
+import { useState } from "react";
+import type { MouseEvent } from "react";
+import { Icon } from "./Icon";
+import { useAppStore } from "@/store/useAppStore";
+import type { VaultNode } from "@/types";
+
+function TreeNode({ node, depth = 0 }: { node: VaultNode; depth?: number }) {
+  const [open, setOpen] = useState(true);
+  const activePath = useAppStore((s) => s.activePath);
+  const openNote = useAppStore((s) => s.openNote);
+
+  if (node.kind === "folder") {
+    return (
+      <>
+        <div
+          className="tree-row folder"
+          data-folder={node.path}
+          style={{ paddingLeft: 8 + depth * 12 }}
+          onClick={() => setOpen(!open)}
+        >
+          <Icon name="chevron" size={13} className={`chev ${open ? "" : "collapsed"}`} />
+          <Icon name="folder" size={14} />
+          <span className="label">{node.name}</span>
+          {node.children && <span className="num">{node.children.length}</span>}
+        </div>
+        <div style={{ display: open ? undefined : "none" }}>
+          {node.children?.map((child) => <TreeNode key={child.id} node={child} depth={depth + 1} />)}
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <div
+      className={`tree-row ${activePath === node.path ? "active" : ""}`}
+      data-path={node.path}
+      style={{ paddingLeft: 8 + depth * 12 }}
+      onClick={() => openNote(node.path)}
+      title={node.path}
+    >
+      <Icon name="file" size={14} />
+      <span className="label">{node.name}</span>
+    </div>
+  );
+}
+
+export function FileTree() {
+  const tree = useAppStore((s) => s.tree);
+  const notes = useAppStore((s) => s.notes);
+  const createNote = useAppStore((s) => s.createNote);
+  const createFolder = useAppStore((s) => s.createFolder);
+  const openCtxMenu = useAppStore((s) => s.openCtxMenu);
+  const [filter, setFilter] = useState("");
+
+  const filtered = tree.filter((n) =>
+    !filter || n.name.toLowerCase().includes(filter.toLowerCase())
+  );
+
+  const handleContextMenu = (e: MouseEvent) => {
+    const target = e.target as HTMLElement;
+    if (target.closest("input, textarea")) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const row = target.closest(".tree-row") as HTMLElement | null;
+    const folder = row?.dataset.folder ?? "";
+    openCtxMenu(e.clientX, e.clientY, [
+      { label: "新建笔记", icon: "filePlus", onClick: () => void createNote(folder) },
+      { label: "新建文件夹", icon: "folderPlus", onClick: () => void createFolder(folder) },
+    ]);
+  };
+
+  return (
+    <aside className="sidebar" aria-label="文件树" onContextMenu={handleContextMenu}>
+      <div className="side-head">
+        <span className="side-title">My Vault</span>
+        <button className="tbtn" title="新建笔记" onClick={() => void createNote()}><Icon name="filePlus" size={14} /></button>
+        <button className="tbtn" title="更多"><Icon name="more" size={14} /></button>
+      </div>
+      <div className="side-search">
+        <Icon name="search" size={14} />
+        <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="查找笔记…" />
+      </div>
+      <div className="tree">
+        <div className="tree-sec first">文件管理器 <span className="num">{notes.length}</span></div>
+        {filtered.map((node) => <TreeNode key={node.id} node={node} />)}
+        {filtered.length === 0 && <div style={{ padding: 16, color: "var(--fg-3)", fontSize: 12 }}>没有匹配的笔记</div>}
+      </div>
+      <div className="side-foot"><span>{notes.length} 篇笔记</span><span>本地存储</span></div>
+    </aside>
+  );
+}
