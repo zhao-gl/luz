@@ -36,7 +36,7 @@ pub fn init_state(vault_path: PathBuf, settings_file: Option<PathBuf>) -> Result
 
 pub fn state() -> &'static AppState {
     STATE.get_or_init(|| {
-        let path = std::env::temp_dir().join("lumen-vault-fallback");
+        let path = std::env::temp_dir().join("luz-vault-fallback");
         AppState::new(path, None).expect("failed to initialize vault state")
     })
 }

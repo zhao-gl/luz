@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Lumen",
+  "productName": "Luz",
   "version": "0.1.0",
-  "identifier": "com.lumen.notes",
+  "identifier": "com.luz.notes",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://127.0.0.1:1420",
@@ -12,11 +12,11 @@
   "app": {
     "windows": [
       {
-        "title": "Lumen",
+        "title": "Luz",
         "width": 1280,
         "height": 820,
-        "minWidth": 760,
-        "minHeight": 520,
+        "minWidth": 960,
+        "minHeight": 640,
         "decorations": false,
         "resizable": true,
         "center": true,

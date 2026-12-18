@@ -1,4 +1,4 @@
-use crate::core::vault::{Note, VaultNode};
+use crate::core::vault::{NodeKind, Note, VaultNode};
 use crate::state::state;
 use std::path::PathBuf;
 
@@ -19,7 +19,15 @@ pub fn read_note(path: String) -> Result<Note, String> {
 
 #[tauri::command]
 pub fn write_note(path: String, content: String) -> Result<Note, String> {
-    state().vault.write().write(&path, &content).map_err(|e| e.to_string())
+    let mut vault = state().vault.write();
+    vault.read(&path).map_err(|e| e.to_string())?;
+    vault.write(&path, &content).map_err(|e| e.to_string())
+}
+
+/// 将指定项目移入回收目录，供文件树的删除操作调用。
+#[tauri::command]
+pub fn trash_entry(path: String, kind: NodeKind) -> Result<(), String> {
+    state().vault.write().trash(&path, kind).map_err(|e| e.to_string())
 }
 
 #[tauri::command]

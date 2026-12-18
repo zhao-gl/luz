@@ -121,14 +121,14 @@ impl PluginManager {
 
     /// Drop in an example plugin folder so users see the extension format.
     fn scaffold_example(&self) {
-        let example = self.plugins_dir.join("lumen.example.hello");
+        let example = self.plugins_dir.join("luz.example.hello");
         let _ = fs::create_dir_all(&example);
         let manifest = serde_json::json!({
-            "id": "lumen.example.hello",
-            "name": "Hello Lumen (示例)",
+            "id": "luz.example.hello",
+            "name": "Hello Luz (示例)",
             "version": "0.1.0",
             "description": "演示插件结构：向命令面板贡献一个命令。",
-            "author": "Lumen",
+            "author": "Luz",
             "minAppVersion": "0.1.0",
             "contributions": [
                 { "type": "command", "id": "hello.world", "title": "Hello World", "shortcut": "" }

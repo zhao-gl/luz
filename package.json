@@ -1,5 +1,5 @@
 {
-  "name": "lumen-notes",
+  "name": "luz",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -17,6 +17,7 @@
     "@tauri-apps/plugin-opener": "^2.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-resizable-panels": "^4.27.5",
     "vditor": "4.0.1",
     "zustand": "^5.1.0"
   },

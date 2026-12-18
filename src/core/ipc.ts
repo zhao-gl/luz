@@ -14,19 +14,19 @@ export const isTauri = () =>
 // ---------------------------------------------------------------------------
 const MOCK_NOTES: Note[] = [
   {
-    id: "n1", title: "欢迎使用 Lumen", path: "00 Inbox/欢迎使用 Lumen.md",
-    content: "# 欢迎使用 Lumen\n\n本地优先的 Markdown 笔记工具，融合写作专注与知识连接。\n\n## 快速开始\n\n- 点击正文进入编辑\n- `⌘ K` 打开命令面板\n- 设置中切换布局与主题\n\n> 所有内容都是纯 `.md` 文件。\n",
+    id: "n1", title: "欢迎使用 Luz", path: "00 Inbox/欢迎使用 Luz.md",
+    content: "# 欢迎使用 Luz\n\n本地优先的 Markdown 笔记工具，融合写作专注与知识连接。\n\n## 快速开始\n\n- 点击正文进入编辑\n- `⌘ K` 打开命令面板\n- 设置中切换布局与主题\n\n> 所有内容都是纯 `.md` 文件。\n",
     created: 1734355200, modified: 1734355200,
   },
   {
     id: "n2", title: "产品设计规范", path: "01 Projects/产品设计规范.md",
-    content: "# 产品设计规范\n\n记录时足够轻，整理时足够强。\n\n## 核心原则\n\n1. 本地优先，数据属于你\n2. 键盘可达一切\n3. 计算密集型任务交给 Rust\n\n## 下一步\n\n接入 [[欢迎使用 Lumen]] 中的双链与图谱。\n",
+    content: "# 产品设计规范\n\n记录时足够轻，整理时足够强。\n\n## 核心原则\n\n1. 本地优先，数据属于你\n2. 键盘可达一切\n3. 计算密集型任务交给 Rust\n\n## 下一步\n\n接入 [[欢迎使用 Luz]] 中的双链与图谱。\n",
     created: 1734268800, modified: 1734270000,
   },
 ];
 
 const MOCK_EXTRA_FOLDERS: string[] = [];
-let MOCK_VAULT_ROOT = "~/Lumen (browser mock)";
+let MOCK_VAULT_ROOT = "~/Luz (browser mock)";
 
 function mockTree(): VaultNode[] {
   const folders = new Map<string, VaultNode>();
@@ -96,16 +96,24 @@ function mockRender(content: string): RenderedNote {
 
 const mock = {
   listTree: async () => mockTree(),
-  listNotes: async () => MOCK_NOTES,
-  readNote: async (path: string) => MOCK_NOTES.find((n) => n.path === path) ?? MOCK_NOTES[0],
+  listNotes: async () => [...MOCK_NOTES],
+  /** 按路径读取预览笔记，已删除条目返回错误。 */
+  readNote: async (path: string) => {
+    const note = MOCK_NOTES.find((n) => n.path === path);
+    if (!note) throw new Error("笔记不存在");
+    return note;
+  },
+  /** 更新已存在的预览笔记，防止延迟保存重新创建删除项。 */
   writeNote: async (path: string, content: string) => {
     const n = MOCK_NOTES.find((x) => x.path === path);
-    if (n) {
-      n.content = content;
-      n.modified = Date.now() / 1000;
-      n.title = content.match(/^# (.*)$/m)?.[1] ?? n.title;
-      return n;
-    }
+    if (!n) throw new Error("笔记不存在");
+    n.content = content;
+    n.modified = Date.now() / 1000;
+    n.title = content.match(/^# (.*)$/m)?.[1] ?? n.title;
+    return n;
+  },
+  /** 新建一篇浏览器预览笔记。 */
+  createNote: async (path: string, content = "# 未命名笔记\n") => {
     const created: Note = {
       id: String(Date.now()), title: content.match(/^# (.*)$/m)?.[1] ?? "未命名笔记",
       path, content, created: Date.now() / 1000, modified: Date.now() / 1000,
@@ -113,9 +121,14 @@ const mock = {
     MOCK_NOTES.unshift(created);
     return created;
   },
-  createNote: async (path: string, content = "# 未命名笔记\n") => mock.writeNote(path, content),
   createFolder: async (path: string) => {
     if (!MOCK_EXTRA_FOLDERS.includes(path)) MOCK_EXTRA_FOLDERS.push(path);
+  },
+  /** 在浏览器预览中移除指定文件，或整个文件夹的预览数据。 */
+  trashEntry: async (path: string, kind: VaultNode["kind"]) => {
+    const inside = (candidate: string) => candidate === path || (kind === "folder" && candidate.startsWith(`${path}/`));
+    MOCK_NOTES.splice(0, MOCK_NOTES.length, ...MOCK_NOTES.filter((note) => !inside(note.path)));
+    MOCK_EXTRA_FOLDERS.splice(0, MOCK_EXTRA_FOLDERS.length, ...MOCK_EXTRA_FOLDERS.filter((folder) => !inside(folder)));
   },
   vaultRoot: async () => MOCK_VAULT_ROOT,
   setVaultRoot: async (path: string) => {
@@ -131,10 +144,10 @@ const mock = {
   backlinks: async (title: string) => MOCK_NOTES.filter((n) => n.content.includes(`[[${title}]]`))
     .map((n) => ({ path: n.path, title: n.title, preview: n.content.slice(0, 100) })),
   listPlugins: async (): Promise<PluginInfo[]> => [{
-    id: "lumen.example.hello", name: "Hello Lumen (示例)", version: "0.1.0",
-    description: "演示插件结构：向命令面板贡献一个命令。", author: "Lumen",
+    id: "luz.example.hello", name: "Hello Luz (示例)", version: "0.1.0",
+    description: "演示插件结构：向命令面板贡献一个命令。", author: "Luz",
     enabled: false, status: "disabled", contributions: [{ type: "command", id: "hello.world", title: "Hello World" }],
-    path: ".lumen/plugins/lumen.example.hello",
+    path: ".lumen/plugins/luz.example.hello",
   }],
   setPluginEnabled: async (id: string, enabled: boolean) => {
     const p = (await mock.listPlugins())[0];
@@ -152,6 +165,8 @@ const tauriIpc = {
   writeNote: (path: string, content: string) => invoke<Note>("write_note", { path, content }),
   createNote: (path: string, content?: string) => invoke<Note>("create_note", { path, content }),
   createFolder: (path: string) => invoke<void>("create_folder", { path }),
+  /** 请求桌面端回收库内的文件或文件夹。 */
+  trashEntry: (path: string, kind: VaultNode["kind"]) => invoke<void>("trash_entry", { path, kind }),
   vaultRoot: () => invoke<string>("vault_root"),
   setVaultRoot: (path: string) => invoke<string>("set_vault_root", { path }),
   parseMarkdown: (content: string) => invoke<RenderedNote>("parse_markdown", { content }),

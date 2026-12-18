@@ -1,13 +1,13 @@
 [package]
-name = "lumen-notes"
+name = "luz"
 version = "0.1.0"
-description = "Lumen - a local-first Markdown notebook"
-authors = ["Lumen"]
+description = "Luz - a local-first Markdown notebook"
+authors = ["Luz"]
 edition = "2021"
 rust-version = "1.77.2"
 
 [lib]
-name = "lumen_lib"
+name = "luz_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [features]

@@ -133,13 +133,13 @@ export function Settings() {
             {section === "about" && (
               <div className="set-section" style={{ textAlign: "center", padding: "30px 0" }}>
                 <div className="app-mark" style={{ width: 44, height: 44, margin: "0 auto 14px", borderRadius: 13 }}><Icon name="spark" size={22} /></div>
-                <p className="set-section-title" style={{ fontSize: 16 }}>Lumen</p>
+                <p className="set-section-title" style={{ fontSize: 16 }}>Luz</p>
                 <p className="set-section-desc">本地优先的 Markdown 笔记工具 · v0.1.0</p>
                 <p className="set-section-desc">Tauri 2 · React · Tailwind · Rust core</p>
               </div>
             )}
           </div>
-          <div className="set-foot"><span>更改自动保存</span><span>Lumen v0.1.0</span></div>
+          <div className="set-foot"><span>更改自动保存</span><span>Luz v0.1.0</span></div>
         </div>
       </div>
     </div>

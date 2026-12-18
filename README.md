@@ -1,4 +1,4 @@
-# Lumen Notes
+# Luz
 
 本地优先的 Markdown 笔记工具。原型见 `../lumen-notes-ui/index.html`。
 
@@ -54,7 +54,7 @@ pnpm tauri build     # 打包
 # 完全自包含的可执行文件：不需要 vite，不需要任何网络
 cd src-tauri
 cargo build --features custom-protocol
-./target/debug/lumen-notes.exe
+./target/debug/luz.exe
 ```
 
 `pnpm tauri build` 会自动带上这个 feature，产出的安装包同样不依赖网络。
@@ -72,7 +72,7 @@ cargo build --features custom-protocol
 
 ## 插件系统（已预留）
 
-插件是 `<Vault>/.lumen/plugins/<id>/manifest.json` 描述的目录。启动时 `PluginManager::discover()` 扫描清单并注册贡献点，首次运行会生成一个示例插件 `lumen.example.hello`。
+插件是 `<Vault>/.lumen/plugins/<id>/manifest.json` 描述的目录。启动时 `PluginManager::discover()` 扫描清单并注册贡献点，首次运行会生成一个示例插件 `luz.example.hello`。
 
 manifest v1 支持的扩展点（`contributions[].type`）：
 

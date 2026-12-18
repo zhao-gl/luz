@@ -41,11 +41,12 @@ export function ActivityRail() {
           <Icon name={item.icon} />
         </button>
       ))}
-      <div className="rail-spacer" />
-      <button className="rail-btn" title="设置" onClick={() => setSettings(true)}>
-        <Icon name="settings" />
-      </button>
-      <div className="rail-avatar" title="账户">B</div>
+      <div className="rail-bottom">
+        <button className="rail-btn" title="设置" onClick={() => setSettings(true)}>
+          <Icon name="settings" />
+        </button>
+        <div className="rail-avatar" title="账户">B</div>
+      </div>
     </nav>
   );
 }

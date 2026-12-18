@@ -4,10 +4,10 @@ import { LivePreview } from "./LivePreview";
 import { useAppStore } from "@/store/useAppStore";
 import type { EditorMode } from "@/types";
 
-const MODES: { id: EditorMode; label: string; icon: string; hint: string }[] = [
-  { id: "edit", label: "编辑", icon: "pen", hint: "即时渲染：直接编辑正文" },
-  { id: "source", label: "源码", icon: "code", hint: "Markdown 源码" },
-  { id: "preview", label: "展示", icon: "eye", hint: "只读渲染视图" },
+const MODES: { id: EditorMode; icon: string; hint: string }[] = [
+  { id: "edit", icon: "pen", hint: "即时渲染：直接编辑正文" },
+  { id: "source", icon: "code", hint: "Markdown 源码" },
+  { id: "preview", icon: "eye", hint: "只读渲染视图" },
 ];
 
 /** 展示当前笔记，并按笔记路径分别调度自动保存。 */
@@ -87,20 +87,12 @@ export function Editor() {
             onClick={() => setEditorMode(m.id)}
           >
             <Icon name={m.icon} size={13} />
-            {m.label}
           </button>
         ))}
       </div>
 
       <div className="editor-scroll">
         <article className="doc">
-          <div className="doc-icon"><Icon name="spark" size={21} /></div>
-          <div className="props">
-            <div className="prop"><span className="pk">状态</span><span className="pv"><span className="pill">● 进行中</span></span></div>
-            <div className="prop"><span className="pk">路径</span><span className="pv">{note.path}</span></div>
-            <div className="prop"><span className="pk">创建</span><span className="pv">{new Date(note.created * 1000).toLocaleDateString()}</span></div>
-            <div className="prop"><span className="pk">更新</span><span className="pv">{new Date(note.modified * 1000).toLocaleDateString()}</span></div>
-          </div>
           <h1 className="doc-title">{note.title}</h1>
 
           {editorMode === "source" && (

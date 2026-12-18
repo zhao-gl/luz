@@ -2,12 +2,24 @@ import { useState } from "react";
 import type { MouseEvent } from "react";
 import { Icon } from "./Icon";
 import { useAppStore } from "@/store/useAppStore";
-import type { VaultNode } from "@/types";
+import type { CtxItem, VaultNode } from "@/types";
 
-function TreeNode({ node, depth = 0 }: { node: VaultNode; depth?: number }) {
+interface TreeNodeProps {
+  node: VaultNode;
+  depth?: number;
+  filter: string;
+  onContextMenu: (event: MouseEvent, node: VaultNode) => void;
+}
+
+/** 展示一个文件树节点，并处理展开与右键操作。 */
+function TreeNode({ node, depth = 0, filter, onContextMenu }: TreeNodeProps) {
   const [open, setOpen] = useState(true);
   const activePath = useAppStore((s) => s.activePath);
   const openNote = useAppStore((s) => s.openNote);
+  const matches = !filter || node.name.toLowerCase().includes(filter.toLowerCase());
+  const hasVisibleChild = node.kind === "folder" && node.children?.some((child) => nodeContains(child, filter));
+  if (filter && !matches && !hasVisibleChild) return null;
+  const expanded = filter ? true : open;
 
   if (node.kind === "folder") {
     return (
@@ -16,15 +28,16 @@ function TreeNode({ node, depth = 0 }: { node: VaultNode; depth?: number }) {
           className="tree-row folder"
           data-folder={node.path}
           style={{ paddingLeft: 8 + depth * 12 }}
-          onClick={() => setOpen(!open)}
+          onClick={() => setOpen((value) => !value)}
+          onContextMenu={(event) => onContextMenu(event, node)}
         >
-          <Icon name="chevron" size={13} className={`chev ${open ? "" : "collapsed"}`} />
+          <Icon name="chevron" size={13} className={`chev ${expanded ? "" : "collapsed"}`} />
           <Icon name="folder" size={14} />
           <span className="label">{node.name}</span>
           {node.children && <span className="num">{node.children.length}</span>}
         </div>
-        <div style={{ display: open ? undefined : "none" }}>
-          {node.children?.map((child) => <TreeNode key={child.id} node={child} depth={depth + 1} />)}
+        <div style={{ display: expanded ? undefined : "none" }}>
+          {node.children?.map((child) => <TreeNode key={child.id} node={child} depth={depth + 1} filter={filter} onContextMenu={onContextMenu} />)}
         </div>
       </>
     );
@@ -36,6 +49,7 @@ function TreeNode({ node, depth = 0 }: { node: VaultNode; depth?: number }) {
       data-path={node.path}
       style={{ paddingLeft: 8 + depth * 12 }}
       onClick={() => openNote(node.path)}
+      onContextMenu={(event) => onContextMenu(event, node)}
       title={node.path}
     >
       <Icon name="file" size={14} />
@@ -44,28 +58,50 @@ function TreeNode({ node, depth = 0 }: { node: VaultNode; depth?: number }) {
   );
 }
 
+/** 判断节点本身或任意后代是否匹配文件树搜索词。 */
+function nodeContains(node: VaultNode, filter: string): boolean {
+  if (!filter || node.name.toLowerCase().includes(filter.toLowerCase())) return true;
+  return node.children?.some((child) => nodeContains(child, filter)) ?? false;
+}
+
+/** 返回文件所在的父目录，用于在文件菜单中创建同级项目。 */
+function parentFolder(path: string): string {
+  const slash = path.lastIndexOf("/");
+  return slash < 0 ? "" : path.slice(0, slash);
+}
+
 export function FileTree() {
   const tree = useAppStore((s) => s.tree);
   const notes = useAppStore((s) => s.notes);
   const createNote = useAppStore((s) => s.createNote);
   const createFolder = useAppStore((s) => s.createFolder);
+  const trashEntry = useAppStore((s) => s.trashEntry);
   const openCtxMenu = useAppStore((s) => s.openCtxMenu);
   const [filter, setFilter] = useState("");
 
-  const filtered = tree.filter((n) =>
-    !filter || n.name.toLowerCase().includes(filter.toLowerCase())
-  );
+  const filtered = tree.filter((node) => nodeContains(node, filter));
 
-  const handleContextMenu = (e: MouseEvent) => {
+  /** 打开节点菜单，并保留空白区域的新建入口。 */
+  const handleContextMenu = (e: MouseEvent, node?: VaultNode) => {
     const target = e.target as HTMLElement;
     if (target.closest("input, textarea")) return;
     e.preventDefault();
     e.stopPropagation();
     const row = target.closest(".tree-row") as HTMLElement | null;
-    const folder = row?.dataset.folder ?? "";
+    const folder = node?.kind === "folder" ? node.path : node ? parentFolder(node.path) : row?.dataset.folder ?? "";
+    const selectedPath = node?.path ?? row?.dataset.path ?? folder;
+    const selectedKind = node?.kind ?? (row?.dataset.path ? "file" : row?.dataset.folder ? "folder" : undefined);
+    const deleteItem: CtxItem[] = selectedKind ? [
+      { divider: true },
+      { label: selectedKind === "folder" ? "删除文件夹" : "删除文件", icon: "trash", danger: true, onClick: () => {
+        const label = selectedKind === "folder" ? "文件夹" : "文件";
+        if (window.confirm(`将${label}“${node?.name ?? selectedPath}”移入回收站？`)) void trashEntry(selectedPath, selectedKind);
+      } },
+    ] : [];
     openCtxMenu(e.clientX, e.clientY, [
       { label: "新建笔记", icon: "filePlus", onClick: () => void createNote(folder) },
       { label: "新建文件夹", icon: "folderPlus", onClick: () => void createFolder(folder) },
+      ...deleteItem,
     ]);
   };
 
@@ -82,7 +118,7 @@ export function FileTree() {
       </div>
       <div className="tree">
         <div className="tree-sec first">文件管理器 <span className="num">{notes.length}</span></div>
-        {filtered.map((node) => <TreeNode key={node.id} node={node} />)}
+        {filtered.map((node) => <TreeNode key={node.id} node={node} filter={filter} onContextMenu={handleContextMenu} />)}
         {filtered.length === 0 && <div style={{ padding: 16, color: "var(--fg-3)", fontSize: 12 }}>没有匹配的笔记</div>}
       </div>
       <div className="side-foot"><span>{notes.length} 篇笔记</span><span>本地存储</span></div>

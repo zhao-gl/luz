@@ -14,7 +14,7 @@ export function Titlebar() {
   return (
     <header className="titlebar" data-tauri-drag-region>
       <div className="app-mark" data-tauri-drag-region><Icon name="spark" size={13} /></div>
-      <span className="app-name" data-tauri-drag-region>Lumen</span>
+      <span className="app-name" data-tauri-drag-region>Luz</span>
       <div className="title-spacer" data-tauri-drag-region />
       <button
         className="tbtn"

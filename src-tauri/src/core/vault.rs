@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -66,8 +66,8 @@ impl Vault {
         }
         let mut vault = Self { root, cache: HashMap::new() };
         vault.scan()?;
-        if vault.cache.is_empty() {
-            let _ = vault.write("00 Inbox/欢迎使用 Lumen.md", SEED_NOTE);
+        if vault.cache.is_empty() && !vault.root.join(".lumen/trash").exists() {
+        let _ = vault.write("00 Inbox/欢迎使用 Luz.md", SEED_NOTE);
             let _ = vault.write("01 Projects/产品设计规范.md", SEED_PROJECT);
         }
         Ok(vault)
@@ -204,17 +204,76 @@ impl Vault {
         self.write(rel, content)
     }
 
+    /// 将笔记或文件夹移入库内的回收目录，并移除受影响的缓存项。
+    pub fn trash(&mut self, rel: &str, kind: NodeKind) -> Result<()> {
+        let path = Path::new(rel);
+        if rel.is_empty() || rel.contains('\\') || path.components().any(|part| {
+            !matches!(part, Component::Normal(name) if !name.to_string_lossy().starts_with('.'))
+        }) {
+            return Err(VaultError::InvalidPath);
+        }
+        let root = self.root.canonicalize()?;
+        let source = root.join(path);
+        let metadata = fs::symlink_metadata(&source)?;
+        let valid_kind = match kind {
+            NodeKind::File => metadata.is_file() && source.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("md")),
+            NodeKind::Folder => metadata.is_dir(),
+        };
+        if !valid_kind || !source.starts_with(&root) {
+            return Err(VaultError::InvalidPath);
+        }
+
+        let mut trash = root;
+        for name in [".lumen", "trash"] {
+            trash.push(name);
+            match fs::create_dir(&trash) {
+                Ok(()) => {},
+                Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => {},
+                Err(err) => return Err(err.into()),
+            }
+            if !fs::symlink_metadata(&trash)?.is_dir() || trash.canonicalize()? != trash {
+                return Err(VaultError::InvalidPath);
+            }
+        }
+
+        let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
+            .unwrap_or_default().as_nanos();
+        let batch = trash.join(stamp.to_string());
+        let destination = batch.join(path);
+        fs::create_dir(&batch)?;
+        if let Err(err) = fs::create_dir_all(destination.parent().ok_or(VaultError::InvalidPath)?)
+            .and_then(|_| fs::rename(&source, &destination)) {
+            let _ = fs::remove_dir_all(&batch);
+            return Err(err.into());
+        }
+        self.cache.retain(|key, _| key != rel && !(kind == NodeKind::Folder && Path::new(key).starts_with(path)));
+        Ok(())
+    }
+
     fn relative(&self, path: &Path) -> Result<String> {
         path.strip_prefix(&self.root)
             .map(|p| p.to_string_lossy().replace('\\', "/"))
             .map_err(|_| VaultError::InvalidPath)
     }
 
+    /// 在库根目录下解析笔记路径，并检查已存在的每级目录。
     fn resolve(&self, rel: &str) -> Result<PathBuf> {
-        let candidate = self.root.join(rel);
-        let normalized = candidate.canonicalize().unwrap_or(candidate);
-        if !normalized.starts_with(&self.root) { return Err(VaultError::InvalidPath); }
-        Ok(normalized)
+        let root = self.root.canonicalize()?;
+        let mut candidate = root.clone();
+        for part in Path::new(rel).components() {
+            let Component::Normal(name) = part else { return Err(VaultError::InvalidPath); };
+            candidate.push(name);
+            match fs::symlink_metadata(&candidate) {
+                Ok(_) => {
+                    candidate = candidate.canonicalize()?;
+                    if !candidate.starts_with(&root) { return Err(VaultError::InvalidPath); }
+                }
+                Err(err) if err.kind() == std::io::ErrorKind::NotFound => {},
+                Err(err) => return Err(err.into()),
+            }
+        }
+        if candidate == root { return Err(VaultError::InvalidPath); }
+        Ok(candidate)
     }
 }
 
@@ -228,9 +287,9 @@ fn stable_id(path: &str) -> String {
     format!("{:016x}", hash)
 }
 
-const SEED_NOTE: &str = "# 欢迎使用 Lumen\n\n本地优先的 Markdown 笔记工具。左侧文件树管理笔记，右侧面板查看大纲与双链。\n\n## 快速开始\n\n- 点击正文进入编辑，停止输入后自动保存\n- `⌘ K` 打开命令面板\n- 在设置里切换 Island / 经典布局与明暗主题\n\n> 所有内容都是纯 `.md` 文件，存放在你自己的 Vault 目录中。\n";
+const SEED_NOTE: &str = "# 欢迎使用 Luz\n\n本地优先的 Markdown 笔记工具。左侧文件树管理笔记，右侧面板查看大纲与双链。\n\n## 快速开始\n\n- 点击正文进入编辑，停止输入后自动保存\n- `⌘ K` 打开命令面板\n- 在设置里切换 Island / 经典布局与明暗主题\n\n> 所有内容都是纯 `.md` 文件，存放在你自己的 Vault 目录中。\n";
 
-const SEED_PROJECT: &str = "# 产品设计规范\n\n记录时足够轻，整理时足够强。\n\n## 核心原则\n\n1. 本地优先，数据属于你\n2. 键盘可达一切\n3. 计算密集型任务交给 Rust\n\n## 下一步\n\n接入 [[欢迎使用 Lumen]] 中的双链与图谱。\n";
+const SEED_PROJECT: &str = "# 产品设计规范\n\n记录时足够轻，整理时足够强。\n\n## 核心原则\n\n1. 本地优先，数据属于你\n2. 键盘可达一切\n3. 计算密集型任务交给 Rust\n\n## 下一步\n\n接入 [[欢迎使用 Luz]] 中的双链与图谱。\n";
 
 fn title_from_markdown(content: &str) -> Option<String> {
     for line in content.lines() {

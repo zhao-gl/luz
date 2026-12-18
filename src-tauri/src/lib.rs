@@ -25,6 +25,7 @@ pub fn run() {
             commands::vault::list_notes,
             commands::vault::read_note,
             commands::vault::write_note,
+            commands::vault::trash_entry,
             commands::vault::create_note,
             commands::vault::create_folder,
             commands::vault::vault_root,
@@ -38,5 +39,5 @@ pub fn run() {
             commands::plugins::rescan_plugins,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running Lumen");
+        .expect("error while running Luz");
 }
