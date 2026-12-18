@@ -1,0 +1,13 @@
+/* ============================ RAIL ============================ */
+.rail {
+  width: 52px; height: 100%; min-height: 0; flex-shrink: 0; background: var(--bg-rail); border-right: 1px solid var(--bd);
+  display: flex; flex-direction: column; align-items: center; padding: 10px 0 12px; gap: 3px; overflow: hidden;
+}
+.rail-btn { width: 36px; height: 36px; flex-shrink: 0; border-radius: 9px; display: grid; place-items: center; color: var(--fg-2); position: relative; transition: .15s; }
+.rail-btn:hover { background: var(--bg-hover); color: var(--fg); }
+.rail-btn.active { color: var(--accent-2); background: var(--accent-bg); }
+.rail-btn.active::before { content: ""; position: absolute; left: -8px; top: 9px; bottom: 9px; width: 2px; border-radius: 0 2px 2px 0; background: var(--accent); }
+.rail-bottom { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.rail-avatar { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(140deg,#fbbf24,#fb7185); color: #3b1d15; font-weight: 700; font-size: 11px; margin-top: 4px; }
+
+

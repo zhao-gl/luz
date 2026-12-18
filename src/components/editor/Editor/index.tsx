@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Icon } from "../../common/Icon/Icon";
-import { LivePreview } from "../LivePreview/LivePreview";
+import { Icon } from "../../common/Icon";
+import { LivePreview } from "../LivePreview";
 import { useAppStore } from "@/store/useAppStore";
 import type { EditorMode } from "@/types";
+import style from "./style.module.less";
 
 const MODES: { id: EditorMode; icon: string; hint: string }[] = [
   { id: "edit", icon: "pen", hint: "即时渲染：直接编辑正文" },
@@ -62,10 +63,10 @@ export function Editor() {
 
   if (!activePath || !note) {
     return (
-      <div className="editor-wrap">
-        <div className="editor-scroll" style={{ display: "grid", placeItems: "center", color: "var(--fg-3)" }}>
+      <div className={`${style["editor-wrap"]}`}>
+        <div className={`${style["editor-scroll"]}`} style={{ display: "grid", placeItems: "center", color: "var(--fg-3)" }}>
           <div style={{ textAlign: "center" }}>
-            <div className="doc-icon" style={{ margin: "0 auto 14px" }}><Icon name="spark" size={22} /></div>
+            <div className={`${style["doc-icon"]}`} style={{ margin: "0 auto 14px" }}><Icon name="spark" size={22} /></div>
             <p style={{ fontSize: 14 }}>打开一篇笔记开始写作</p>
             <p style={{ fontSize: 12, marginTop: 6 }}>或在左侧空白处右键新建笔记</p>
           </div>
@@ -75,14 +76,14 @@ export function Editor() {
   }
 
   return (
-    <div className="editor-wrap">
-      <div className="editor-mode-switch" role="tablist" aria-label="编辑模式">
+    <div className={`${style["editor-wrap"]}`}>
+      <div className={`${style["editor-mode-switch"]}`} role="tablist" aria-label="编辑模式">
         {MODES.map((m) => (
           <button
             key={m.id}
             role="tab"
             aria-selected={editorMode === m.id}
-            className={`em-btn ${editorMode === m.id ? "active" : ""}`}
+            className={`${style["em-btn"]} ${editorMode === m.id ? style.active : ""}`}
             title={m.hint}
             onClick={() => setEditorMode(m.id)}
           >
@@ -91,11 +92,11 @@ export function Editor() {
         ))}
       </div>
 
-      <div className="editor-scroll">
-        <article className="doc">
+      <div className={`${style["editor-scroll"]}`}>
+        <article className={`${style.doc}`}>
           {editorMode === "source" && (
             <textarea
-              className="editor-textarea"
+              className={`${style["editor-textarea"]}`}
               value={draft}
               autoFocus
               spellCheck={false}
@@ -109,7 +110,7 @@ export function Editor() {
 
           {editorMode === "preview" && (
             <div
-              className="doc-body"
+              className={`${style["doc-body"]}`}
               dangerouslySetInnerHTML={{ __html: rendered?.html ?? "" }}
             />
           )}

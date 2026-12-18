@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Icon } from "../../common/Icon/Icon";
+import { Icon } from "../../common/Icon";
 import { useAppStore } from "@/store/useAppStore";
+import style from "./style.module.less";
 
 interface Command { id: string; title: string; icon: string; hint?: string; run: () => void }
 
@@ -41,9 +42,9 @@ export function CommandPalette() {
   };
 
   return (
-    <div className="overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setPalette(false); }}>
-      <div className="palette" role="dialog" aria-modal="true">
-        <div className="pal-input">
+    <div className={`${style.overlay}`} onMouseDown={(e) => { if (e.target === e.currentTarget) setPalette(false); }}>
+      <div className={`${style.palette}`} role="dialog" aria-modal="true">
+        <div className={`${style["pal-input"]}`}>
           <Icon name="search" />
           <input
             autoFocus
@@ -59,23 +60,23 @@ export function CommandPalette() {
           />
           <kbd>ESC</kbd>
         </div>
-        <div className="pal-list">
-          <div className="pal-label">命令与笔记</div>
+        <div className={`${style["pal-list"]}`}>
+          <div className={`${style["pal-label"]}`}>命令与笔记</div>
           {filtered.map((c, i) => (
             <div
               key={c.id}
-              className={`pal-item ${i === sel ? "sel" : ""}`}
+              className={`${style["pal-item"]} ${i === sel ? style.sel : ""}`}
               onMouseEnter={() => setSel(i)}
               onClick={() => execute(c)}
             >
-              <span className="pi"><Icon name={c.icon} size={14} /></span>
+              <span className={`${style.pi}`}><Icon name={c.icon} size={14} /></span>
               {c.title}
-              {c.hint && <span className="ph">{c.hint}</span>}
+              {c.hint && <span className={`${style.ph}`}>{c.hint}</span>}
             </div>
           ))}
-          {!filtered.length && <div className="pal-item" style={{ color: "var(--fg-3)" }}>没有匹配的命令</div>}
+          {!filtered.length && <div className={`${style["pal-item"]}`} style={{ color: "var(--fg-3)" }}>没有匹配的命令</div>}
         </div>
-        <div className="pal-foot">
+        <div className={`${style["pal-foot"]}`}>
           <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>↵</kbd> 执行</span><span><kbd>esc</kbd> 关闭</span>
         </div>
       </div>

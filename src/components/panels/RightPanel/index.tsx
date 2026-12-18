@@ -1,6 +1,7 @@
-import { Icon } from "../../common/Icon/Icon";
+import { Icon } from "../../common/Icon";
 import { useAppStore } from "@/store/useAppStore";
 import type { RightPanelTab } from "@/types";
+import style from "./style.module.less";
 
 const TABS: { id: RightPanelTab; icon: string; title: string }[] = [
   { id: "outline", icon: "list", title: "大纲" },
@@ -24,12 +25,12 @@ export function RightPanel() {
   };
 
   return (
-    <aside className="rightpanel" aria-label="右侧面板">
-      <div className="rp-tabs">
+    <aside className={`${style.rightpanel}`} aria-label="右侧面板">
+      <div className={`${style["rp-tabs"]}`}>
         {TABS.map((t) => (
           <button
             key={t.id}
-            className={`rp-tab ${rightTab === t.id ? "active" : ""}`}
+            className={`${style["rp-tab"]} ${rightTab === t.id ? style.active : ""}`}
             title={t.title}
             onClick={() => setRightTab(t.id)}
           >
@@ -37,18 +38,18 @@ export function RightPanel() {
           </button>
         ))}
       </div>
-      <div className="rp-body">
+      <div className={`${style["rp-body"]}`}>
         {rightTab === "outline" && (
           <>
-            <div className="rp-title">本页大纲</div>
+            <div className={`${style["rp-title"]}`}>本页大纲</div>
             {(rendered?.headings ?? []).map((h, i) => (
               <div
-                className={`ol-item ${i === 0 ? "active" : ""}`}
+                className={`${style["ol-item"]} ${i === 0 ? style.active : ""}`}
                 style={{ paddingLeft: `${8 + Math.max(h.level - 1, 0) * 12}px` }}
                 key={h.anchor}
                 onClick={() => scrollToHeading(h.anchor, i)}
               >
-                <span className="ol-dot" />{h.text}
+                <span className={`${style["ol-dot"]}`} />{h.text}
               </div>
             ))}
             {!rendered?.headings.length && <div style={{ fontSize: 11.5, color: "var(--fg-3)" }}>暂无标题</div>}
@@ -56,11 +57,11 @@ export function RightPanel() {
         )}
         {rightTab === "links" && (
           <>
-            <div className="rp-title">反向链接 <span>{backlinks.length}</span></div>
+            <div className={`${style["rp-title"]}`}>反向链接 <span>{backlinks.length}</span></div>
             {backlinks.map((b) => (
-              <div className="bl" key={b.path}>
-                <div className="bl-t"><Icon name="arrow" size={14} />{b.title}</div>
-                <div className="bl-s">{b.preview}</div>
+              <div className={`${style.bl}`} key={b.path}>
+                <div className={`${style["bl-t"]}`}><Icon name="arrow" size={14} />{b.title}</div>
+                <div className={`${style["bl-s"]}`}>{b.preview}</div>
               </div>
             ))}
             {!backlinks.length && <div style={{ fontSize: 11.5, color: "var(--fg-3)" }}>暂无反向链接</div>}
@@ -68,8 +69,8 @@ export function RightPanel() {
         )}
         {rightTab === "graph" && (
           <>
-            <div className="rp-title">本地图谱</div>
-            <div className="graph">
+            <div className={`${style["rp-title"]}`}>本地图谱</div>
+            <div className={`${style.graph}`}>
               <svg viewBox="0 0 240 120" style={{ width: "100%", height: 118 }}>
                 <g stroke="rgba(167,139,250,.28)" strokeWidth="1">
                   <line x1="120" y1="60" x2="55" y2="30" /><line x1="120" y1="60" x2="185" y2="35" />
@@ -88,11 +89,11 @@ export function RightPanel() {
         )}
         {rightTab === "info" && (
           <>
-            <div className="rp-title">文件信息</div>
-            <div className="prop" style={{ margin: "10px 0" }}><span className="pk">路径</span><span className="pv" style={{ fontSize: 11.5 }}>{note?.path ?? "-"}</span></div>
-            <div className="prop" style={{ margin: "10px 0" }}><span className="pk">字数</span><span className="pv" style={{ fontSize: 11.5 }}>{rendered?.wordCount ?? 0}</span></div>
-            <div className="prop" style={{ margin: "10px 0" }}><span className="pk">链接</span><span className="pv" style={{ fontSize: 11.5 }}>{rendered?.links.length ?? 0}</span></div>
-            <div className="prop" style={{ margin: "10px 0" }}><span className="pk">格式</span><span className="pv" style={{ fontSize: 11.5 }}>Markdown · UTF-8</span></div>
+            <div className={`${style["rp-title"]}`}>文件信息</div>
+            <div className={`${style.prop}`} style={{ margin: "10px 0" }}><span className={`${style.pk}`}>路径</span><span className={`${style.pv}`} style={{ fontSize: 11.5 }}>{note?.path ?? "-"}</span></div>
+            <div className={`${style.prop}`} style={{ margin: "10px 0" }}><span className={`${style.pk}`}>字数</span><span className={`${style.pv}`} style={{ fontSize: 11.5 }}>{rendered?.wordCount ?? 0}</span></div>
+            <div className={`${style.prop}`} style={{ margin: "10px 0" }}><span className={`${style.pk}`}>链接</span><span className={`${style.pv}`} style={{ fontSize: 11.5 }}>{rendered?.links.length ?? 0}</span></div>
+            <div className={`${style.prop}`} style={{ margin: "10px 0" }}><span className={`${style.pk}`}>格式</span><span className={`${style.pv}`} style={{ fontSize: 11.5 }}>Markdown · UTF-8</span></div>
           </>
         )}
       </div>

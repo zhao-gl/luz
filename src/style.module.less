@@ -1,0 +1,76 @@
+/* ============================ SHELL ============================ */
+.app-shell { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+.titlebar {
+  height: 44px; flex-shrink: 0; display: flex; align-items: center; gap: 14px;
+  padding: 0 10px 0 14px; border-bottom: 1px solid var(--bd);
+  background: var(--bg-rail); user-select: none;
+}
+.app-mark {
+  width: 23px; height: 23px; border-radius: 7px; flex-shrink: 0;
+  background: linear-gradient(145deg, #a78bfa, #7c5cf0);
+  display: grid; place-items: center; color: #fff;
+  box-shadow: 0 2px 8px rgba(124,92,240,.35);
+}
+.app-mark svg { pointer-events: none; }
+.app-name { font-weight: 650; font-size: 13px; letter-spacing: -.01em; }
+.title-spacer { flex: 1; align-self: stretch; }
+.tbtn { width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; color: var(--fg-3); transition: .15s; }
+.tbtn:hover { background: var(--bg-hover); color: var(--fg); }
+.tbtn.on { color: var(--accent-2); background: var(--accent-bg); }
+.win-sep { width: 1px; height: 16px; background: var(--bd); margin: 0 2px; }
+.win-btn { width: 34px; height: 30px; flex-shrink: 0; display: grid; place-items: center; color: var(--fg-2); border-radius: 6px; }
+.win-btn:hover { background: var(--bg-hover); color: var(--fg); }
+.win-btn.close:hover { background: #e0484b; color: #fff; }
+.workspace { flex: 1; display: flex; min-height: 0; min-width: 0; }
+.workspace-panels { flex: 1; min-width: 0; min-height: 0; }
+.workspace-panels > [data-panel] { min-width: 0; min-height: 0; height: 100%; }
+.workspace-panel { width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; }
+
+/* ============================ ISLAND LAYOUT ============================ */
+html[data-layout="island"] body { background: #121215; padding: 16px; }
+html[data-layout="island"][data-theme="light"] body { background: #e8e8ee; }
+html[data-layout="island"] .app-shell {
+  height: 100%; border-radius: 16px; overflow: hidden; background: var(--bg-main);
+  box-shadow: inset 0 0 0 1px rgba(127,127,145,.14), inset 0 1px 0 rgba(255,255,255,.055),
+              0 26px 70px rgba(0,0,0,.55), 0 2px 8px rgba(0,0,0,.22);
+}
+html[data-layout="island"][data-theme="light"] .app-shell {
+  box-shadow: inset 0 0 0 1px rgba(30,30,60,.075), inset 0 1px 0 rgba(255,255,255,.9),
+              0 26px 70px rgba(35,35,70,.18), 0 2px 8px rgba(35,35,70,.07);
+}
+html[data-layout="island"][data-desktop] body { padding: 0; }
+html[data-layout="island"][data-desktop] .app-shell { border-radius: 0; box-shadow: none; }
+html[data-layout="island"] .titlebar { background: transparent; border-bottom: 0; }
+html[data-layout="island"] .workspace { padding: 6px; gap: 6px; background: #121215; }
+html[data-layout="island"][data-theme="light"] .workspace { background: #e8e8ee; }
+html[data-layout="island"] .workspace-panels { column-gap: 3px; }
+html[data-layout="island"] .rail,
+html[data-layout="island"] .sidebar,
+html[data-layout="island"] .main,
+html[data-layout="island"] .rightpanel {
+  border: 0; border-radius: 11px; overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(127,127,145,.11), inset 0 1px 0 rgba(255,255,255,.04);
+}
+html[data-layout="island"][data-theme="light"] .rail,
+html[data-layout="island"][data-theme="light"] .sidebar,
+html[data-layout="island"][data-theme="light"] .main,
+html[data-layout="island"][data-theme="light"] .rightpanel {
+  box-shadow: inset 0 0 0 1px rgba(30,30,60,.05), inset 0 1px 0 rgba(255,255,255,.8);
+}
+html[data-layout="island"] .rail-btn { border-radius: 9px; }
+html[data-layout="island"] .rail-btn.active::before { display: none; }
+html[data-layout="island"] .side-head,
+html[data-layout="island"] .rp-tabs { border-bottom-color: var(--bd-soft); }
+html[data-layout="island"] .tabs { background: var(--bg-main); padding: 3px 8px 0; }
+html[data-layout="island"] .tab { min-width: 128px; height: 30px; border-right: 0; border-radius: 7px; background: transparent; }
+html[data-layout="island"] .tab:hover:not(.active) { background: var(--bg-hover); }
+html[data-layout="island"] .tab.active {
+  background: var(--bg-elev); color: var(--fg); border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--bd-soft), inset 0 1px 0 rgba(255,255,255,.04);
+}
+html[data-layout="island"] .tab.active::after { display: none; }
+html[data-layout="island"] .statusbar { background: var(--bg-main); }
+html[data-layout="island"].sidebar-collapsed .sidebar { margin-right: -6px; }
+html[data-layout="island"].right-collapsed .rightpanel { margin-left: -6px; }
+
+

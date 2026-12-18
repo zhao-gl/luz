@@ -1,19 +1,20 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { MouseEvent } from "react";
 import { Group, Panel, Separator, useGroupRef, usePanelRef } from "react-resizable-panels";
-import { Titlebar } from "./components/layout/Titlebar/Titlebar";
-import { ActivityRail } from "./components/layout/ActivityRail/ActivityRail";
-import { FileTree } from "./components/sidebar/FileTree/FileTree";
-import { TabBar } from "./components/layout/TabBar/TabBar";
-import { Editor } from "./components/editor/Editor/Editor";
-import { RightPanel } from "./components/panels/RightPanel/RightPanel";
-import { StatusBar } from "./components/layout/StatusBar/StatusBar";
-import { CommandPalette } from "./components/overlays/CommandPalette/CommandPalette";
-import { Settings } from "./components/overlays/Settings/Settings";
-import { ContextMenu } from "./components/overlays/ContextMenu/ContextMenu";
+import { Titlebar } from "./components/layout/Titlebar";
+import { ActivityRail } from "./components/layout/ActivityRail";
+import { FileTree } from "./components/sidebar/FileTree";
+import { TabBar } from "./components/layout/TabBar";
+import { Editor } from "./components/editor/Editor";
+import { RightPanel } from "./components/panels/RightPanel";
+import { StatusBar } from "./components/layout/StatusBar";
+import { CommandPalette } from "./components/overlays/CommandPalette";
+import { Settings } from "./components/overlays/Settings";
+import { ContextMenu } from "./components/overlays/ContextMenu";
 import { useAppStore } from "./store/useAppStore";
 import { useGlobalShortcuts } from "./hooks/useGlobalShortcuts";
 import { readPanelLayout } from "./utils/panelLayout";
+import style from "./style.module.less";
 
 /** 侧栏与右侧面板的最小宽度，拖拽收窄到这里就停住。 */
 const SIDEBAR_MIN = "190px";
@@ -73,11 +74,11 @@ export default function App() {
   };
 
   return (
-    <div className="app-shell" onContextMenu={onContextMenu}>
+    <div className={`${style["app-shell"]}`} onContextMenu={onContextMenu}>
       <Titlebar />
-      <div className="workspace">
+      <div className={`${style.workspace}`}>
         <Group
-          className="workspace-panels"
+          className={`${style["workspace-panels"]}`}
           id="workspace-panels"
           orientation="horizontal"
           groupRef={workspaceGroup}
@@ -115,23 +116,23 @@ export default function App() {
             try { localStorage.setItem("lumen.workspace.layout", JSON.stringify(layout)); } catch { /* storage may be unavailable */ }
           }}
         >
-          <Panel id="rail" className="workspace-panel" defaultSize="52px" minSize="52px" maxSize="52px" disabled>
+          <Panel id="rail" className={`${style["workspace-panel"]}`} defaultSize="52px" minSize="52px" maxSize="52px" disabled>
             <ActivityRail />
           </Panel>
-          <Separator className="panel-resize-separator" />
-          <Panel id="sidebar" className="workspace-panel" defaultSize="248px" minSize={SIDEBAR_MIN} maxSize="360px" collapsible panelRef={sidebarPanel}>
+          <Separator className={`${style["panel-resize-separator"]}`} />
+          <Panel id="sidebar" className={`${style["workspace-panel"]}`} defaultSize="248px" minSize={SIDEBAR_MIN} maxSize="360px" collapsible panelRef={sidebarPanel}>
             <FileTree />
           </Panel>
-          <Separator className="panel-resize-separator" />
-          <Panel id="main" className="workspace-panel" minSize="240px">
-            <main className="main">
+          <Separator className={`${style["panel-resize-separator"]}`} />
+          <Panel id="main" className={`${style["workspace-panel"]}`} minSize="240px">
+            <main className={`${style.main}`}>
               <TabBar />
               <Editor />
               <StatusBar />
             </main>
           </Panel>
-          <Separator className="panel-resize-separator" />
-          <Panel id="right" className="workspace-panel" defaultSize="280px" minSize={RIGHT_MIN} maxSize="380px" collapsible panelRef={rightPanel}>
+          <Separator className={`${style["panel-resize-separator"]}`} />
+          <Panel id="right" className={`${style["workspace-panel"]}`} defaultSize="280px" minSize={RIGHT_MIN} maxSize="380px" collapsible panelRef={rightPanel}>
             <RightPanel />
           </Panel>
         </Group>

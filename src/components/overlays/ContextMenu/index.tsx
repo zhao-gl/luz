@@ -1,6 +1,7 @@
 import { useEffect } from "react";
-import { Icon } from "../../common/Icon/Icon";
+import { Icon } from "../../common/Icon";
 import { useAppStore } from "@/store/useAppStore";
+import style from "./style.module.less";
 
 export function ContextMenu() {
   const menu = useAppStore((s) => s.ctxMenu);
@@ -30,18 +31,18 @@ export function ContextMenu() {
 
   return (
     <div
-      className="ctx-menu"
+      className={`${style["ctx-menu"]}`}
       role="menu"
       style={{ left, top }}
       onContextMenu={(e) => e.preventDefault()}
     >
       {menu.items.map((item, i) =>
         item.divider ? (
-          <div className="ctx-sep" key={`div-${i}`} />
+          <div className={`${style["ctx-sep"]}`} key={`div-${i}`} />
         ) : (
           <button
             key={item.label ?? i}
-            className={`ctx-item ${item.danger ? "danger" : ""}`}
+            className={`${style["ctx-item"]} ${item.danger ? style.danger : ""}`}
             role="menuitem"
             onClick={() => {
               close();

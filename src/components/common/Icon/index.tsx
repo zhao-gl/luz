@@ -1,4 +1,5 @@
 import type { SVGProps } from "react";
+import style from "./style.module.less";
 
 const PATHS: Record<string, React.ReactNode> = {
   spark: <><path d="m12 2 1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9Z" /></>,
@@ -37,7 +38,7 @@ const PATHS: Record<string, React.ReactNode> = {
 export function Icon({ name, size = 16, ...rest }: { name: string; size?: number } & SVGProps<SVGSVGElement>) {
   return (
     <svg
-      className="icon"
+      className={style.icon}
       width={size} height={size} viewBox="0 0 24 24"
       fill="none" stroke="currentColor" strokeWidth={1.8}
       strokeLinecap="round" strokeLinejoin="round"

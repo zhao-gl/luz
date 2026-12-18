@@ -1,0 +1,25 @@
+/* ============================ SIDEBAR ============================ */
+.sidebar {
+  height: 100%; position: relative; background: var(--bg-sidebar); border-right: 1px solid var(--bd);
+  display: flex; flex-direction: column; min-width: 0;
+}
+.side-head { height: 44px; flex-shrink: 0; display: flex; align-items: center; gap: 6px; padding: 0 12px; border-bottom: 1px solid var(--bd-soft); }
+.side-title { font-size: 11px; font-weight: 650; letter-spacing: .09em; color: var(--fg-2); text-transform: uppercase; flex: 1; }
+.side-search { margin: 10px 12px 2px; height: 29px; border: 1px solid var(--bd); border-radius: 7px; background: var(--bg-main); display: flex; align-items: center; gap: 8px; padding: 0 9px; color: var(--fg-3); }
+.side-search input { border: 0; outline: 0; background: none; color: var(--fg); width: 100%; font-size: 12px; }
+.side-search input::placeholder { color: var(--fg-3); }
+.tree { flex: 1; overflow-y: auto; padding: 10px 8px 14px; }
+.tree-sec { font-size: 10px; font-weight: 600; letter-spacing: .1em; color: var(--fg-3); text-transform: uppercase; margin: 14px 8px 6px; display: flex; align-items: center; gap: 6px; }
+.tree-sec.first { margin-top: 6px; }
+.tree-row { height: 32px; margin-bottom: 3px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border-radius: 6px; color: var(--fg-2); cursor: pointer; font-size: 12.5px; white-space: nowrap; transition: .12s; }
+.tree-row:hover { background: var(--bg-hover); color: var(--fg); }
+.tree-row.active { background: var(--accent-bg); color: var(--accent-2); }
+.tree-row.folder { color: var(--fg); font-weight: 500; }
+.tree-row .chev { transition: transform .15s; }
+.tree-row.collapsed .chev { transform: rotate(-90deg); }
+.tree-row .label { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.tree-row .num { font-size: 10.5px; color: var(--fg-3); opacity: .75; }
+.tree-children.collapsed { display: none; }
+.side-foot { height: 32px; flex-shrink: 0; border-top: 1px solid var(--bd-soft); display: flex; align-items: center; justify-content: space-between; padding: 0 14px; font-size: 11px; line-height: 1; color: var(--fg-3); }
+
+

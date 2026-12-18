@@ -1,5 +1,6 @@
-import { Icon } from "../../common/Icon/Icon";
+import { Icon } from "../../common/Icon";
 import { useAppStore } from "@/store/useAppStore";
+import style from "./style.module.less";
 
 const ITEMS = [
   { id: "files", icon: "files", title: "文件" },
@@ -30,22 +31,22 @@ export function ActivityRail() {
   };
 
   return (
-    <nav className="rail" aria-label="活动栏">
+    <nav className={`${style.rail}`} aria-label="活动栏">
       {ITEMS.map((item) => (
         <button
           key={item.id}
-          className={`rail-btn ${active === item.id ? "active" : ""}`}
+          className={`${style["rail-btn"]} ${active === item.id ? style.active : ""}`}
           title={item.title}
           onClick={() => handle(item.id)}
         >
           <Icon name={item.icon} />
         </button>
       ))}
-      <div className="rail-bottom">
-        <button className="rail-btn" title="设置" onClick={() => setSettings(true)}>
+      <div className={`${style["rail-bottom"]}`}>
+        <button className={`${style["rail-btn"]}`} title="设置" onClick={() => setSettings(true)}>
           <Icon name="settings" />
         </button>
-        <div className="rail-avatar" title="账户">B</div>
+        <div className={`${style["rail-avatar"]}`} title="账户">B</div>
       </div>
     </nav>
   );

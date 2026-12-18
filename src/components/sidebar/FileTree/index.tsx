@@ -1,9 +1,10 @@
 import { useState } from "react";
 import type { MouseEvent } from "react";
-import { Icon } from "../../common/Icon/Icon";
+import { Icon } from "../../common/Icon";
 import { useAppStore } from "@/store/useAppStore";
 import type { CtxItem, VaultNode } from "@/types";
 import { getParentPath } from "@/utils/path";
+import style from "./style.module.less";
 
 interface TreeNodeProps {
   node: VaultNode;
@@ -26,16 +27,16 @@ function TreeNode({ node, depth = 0, filter, onContextMenu }: TreeNodeProps) {
     return (
       <>
         <div
-          className="tree-row folder"
+          className={`${style["tree-row"]} ${style.folder}`}
           data-folder={node.path}
           style={{ paddingLeft: 8 + depth * 12 }}
           onClick={() => setOpen((value) => !value)}
           onContextMenu={(event) => onContextMenu(event, node)}
         >
-          <Icon name="chevron" size={13} className={`chev ${expanded ? "" : "collapsed"}`} />
+          <Icon name="chevron" size={13} className={`${style.chev} ${expanded ? "" : style.collapsed}`} />
           <Icon name="folder" size={14} />
-          <span className="label">{node.name}</span>
-          {node.children && <span className="num">{node.children.length}</span>}
+          <span className={`${style.label}`}>{node.name}</span>
+          {node.children && <span className={`${style.num}`}>{node.children.length}</span>}
         </div>
         <div style={{ display: expanded ? undefined : "none" }}>
           {node.children?.map((child) => <TreeNode key={child.id} node={child} depth={depth + 1} filter={filter} onContextMenu={onContextMenu} />)}
@@ -46,7 +47,7 @@ function TreeNode({ node, depth = 0, filter, onContextMenu }: TreeNodeProps) {
 
   return (
     <div
-      className={`tree-row ${activePath === node.path ? "active" : ""}`}
+      className={`${style["tree-row"]} ${activePath === node.path ? style.active : ""}`}
       data-path={node.path}
       style={{ paddingLeft: 8 + depth * 12 }}
       onClick={() => openNote(node.path)}
@@ -54,7 +55,7 @@ function TreeNode({ node, depth = 0, filter, onContextMenu }: TreeNodeProps) {
       title={node.path}
     >
       <Icon name="file" size={14} />
-      <span className="label">{node.name}</span>
+      <span className={`${style.label}`}>{node.name}</span>
     </div>
   );
 }
@@ -110,26 +111,26 @@ export function FileTree() {
   };
 
   return (
-    <aside className="sidebar" aria-label="文件树" onContextMenu={handleContextMenu}>
-      <div className="side-head">
-        <span className="side-title">My Vault</span>
-        <button className="tbtn" title="新建笔记" onClick={() => void createNote()}><Icon name="filePlus" size={14} /></button>
-        <button className="tbtn" title="更多"><Icon name="more" size={14} /></button>
+    <aside className={`${style.sidebar}`} aria-label="文件树" onContextMenu={handleContextMenu}>
+      <div className={`${style["side-head"]}`}>
+        <span className={`${style["side-title"]}`}>My Vault</span>
+        <button className={`${style.tbtn}`} title="新建笔记" onClick={() => void createNote()}><Icon name="filePlus" size={14} /></button>
+        <button className={`${style.tbtn}`} title="更多"><Icon name="more" size={14} /></button>
       </div>
-      <div className="side-search">
+      <div className={`${style["side-search"]}`}>
         <Icon name="search" size={14} />
         <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="查找笔记…" />
       </div>
-      <div className="tree">
-        <div className="tree-sec first">文件管理器 <span className="num">{notes.length}</span></div>
+      <div className={`${style.tree}`}>
+        <div className={`${style["tree-sec"]} ${style.first}`}>文件管理器 <span className={`${style.num}`}>{notes.length}</span></div>
         {filtered.map((node) => <TreeNode key={node.id} node={node} filter={filter} onContextMenu={handleContextMenu} />)}
         {filtered.length === 0 && <div style={{ padding: 16, color: "var(--fg-3)", fontSize: 12 }}>没有匹配的笔记</div>}
       </div>
-      <div className="side-foot"><span>{notes.length} 篇笔记</span><span>本地存储</span></div>
+      <div className={`${style["side-foot"]}`}><span>{notes.length} 篇笔记</span><span>本地存储</span></div>
       {renameTarget && (
-        <div className="rename-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setRenameTarget(null); }}>
+        <div className={`${style["rename-overlay"]}`} onMouseDown={(event) => { if (event.target === event.currentTarget) setRenameTarget(null); }}>
           <form
-            className="rename-dialog"
+            className={`${style["rename-dialog"]}`}
             role="dialog"
             aria-modal="true"
             aria-labelledby="rename-title"
@@ -146,8 +147,8 @@ export function FileTree() {
             }}
           >
             <h2 id="rename-title">重命名{renameTarget.kind === "folder" ? "文件夹" : "文件"}</h2>
-            <label className="rename-label" htmlFor="rename-name">名称</label>
-            <div className="rename-input-wrap">
+            <label className={`${style["rename-label"]}`} htmlFor="rename-name">名称</label>
+            <div className={`${style["rename-input-wrap"]}`}>
               <input
                 id="rename-name"
                 autoFocus
@@ -157,12 +158,12 @@ export function FileTree() {
                 onChange={(event) => { setRenameTarget({ ...renameTarget, name: event.target.value }); setRenameError(""); }}
                 aria-describedby={renameError ? "rename-error" : undefined}
               />
-              {renameTarget.kind === "file" && <span className="rename-extension">.md</span>}
+              {renameTarget.kind === "file" && <span className={`${style["rename-extension"]}`}>.md</span>}
             </div>
-            {renameError && <p className="rename-error" id="rename-error" role="alert">{renameError}</p>}
-            <div className="rename-actions">
-              <button type="button" className="rename-cancel" onClick={() => setRenameTarget(null)}>取消</button>
-              <button type="submit" className="rename-confirm">保存</button>
+            {renameError && <p className={`${style["rename-error"]}`} id="rename-error" role="alert">{renameError}</p>}
+            <div className={`${style["rename-actions"]}`}>
+              <button type="button" className={`${style["rename-cancel"]}`} onClick={() => setRenameTarget(null)}>取消</button>
+              <button type="submit" className={`${style["rename-confirm"]}`}>保存</button>
             </div>
           </form>
         </div>

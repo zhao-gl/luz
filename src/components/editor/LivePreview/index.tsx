@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type Vditor from "vditor";
 import { useAppStore } from "@/store/useAppStore";
 import "vditor/dist/index.css";
+import style from "../Editor/style.module.less";
 
 const assets = `${import.meta.env.BASE_URL}vditor`;
 const themePath = `${assets}/dist/css/content-theme`;
@@ -95,8 +96,25 @@ export function LivePreview({ value, onChange }: Props) {
   const refreshSlashMenu = () => {
     const root = host.current?.querySelector<HTMLElement>(".vditor-reset");
     const selection = window.getSelection();
-    if (!root || !selection?.rangeCount || !selection.isCollapsed || !root.contains(selection.anchorNode)) {
+    if (!root) {
       closeSlashMenu();
+      return;
+    }
+    if (!selection?.rangeCount || !selection.isCollapsed || !root.contains(selection.anchorNode)) {
+      const text = root.textContent ?? "";
+      const fallback = text.match(/(?:^|\s)\/([^\s]*)$/);
+      if (!fallback) {
+        closeSlashMenu();
+        return;
+      }
+      const query = fallback[1];
+      slashRange.current = createTextRange(root, text.length - query.length - 1, text.length);
+      const rect = root.getBoundingClientRect();
+      const next = { query, top: rect.top + 30, left: rect.left + 12 };
+      slashState.current = { query, selected: 0 };
+      slashMenuRef.current = next;
+      setSlashSelected(0);
+      setSlashMenu(next);
       return;
     }
     const beforeRange = document.createRange();
@@ -118,6 +136,25 @@ export function LivePreview({ value, onChange }: Props) {
     const caretRect = selection.getRangeAt(0).getBoundingClientRect();
     const next = { query: match[1], top: caretRect.bottom + 6, left: caretRect.left };
     slashState.current = { query: next.query, selected: 0 };
+    slashMenuRef.current = next;
+    setSlashSelected(0);
+    setSlashMenu(next);
+  };
+
+  /** 在光标附近立即展示斜杠菜单，作为 Vditor 光标转换前的触发兜底。 */
+  const showSlashMenuAtCaret = () => {
+    const root = host.current?.querySelector<HTMLElement>(".vditor-reset");
+    const selection = window.getSelection();
+    if (!root) return;
+    const text = root.textContent ?? "";
+    const slashIndex = text.lastIndexOf("/");
+    const query = slashIndex >= 0 ? text.slice(slashIndex + 1).split(/\s/, 1)[0] : "";
+    if (slashIndex >= 0 && !text.slice(slashIndex + 1).includes(" ")) {
+      slashRange.current = createTextRange(root, slashIndex, text.length);
+    }
+    const rect = selection?.rangeCount ? selection.getRangeAt(0).getBoundingClientRect() : root.getBoundingClientRect();
+    const next = { query, top: (rect.bottom || rect.top + 24) + 6, left: rect.left || root.getBoundingClientRect().left + 12 };
+    slashState.current = { query, selected: 0 };
     slashMenuRef.current = next;
     setSlashSelected(0);
     setSlashMenu(next);
@@ -167,6 +204,13 @@ export function LivePreview({ value, onChange }: Props) {
         return;
       }
     }
+    if (event.key === "/") {
+      window.setTimeout(() => {
+        refreshSlashMenu();
+        if (!slashMenuRef.current) showSlashMenuAtCaret();
+      }, 0);
+      return;
+    }
     window.setTimeout(refreshSlashMenu, 0);
   };
 
@@ -181,6 +225,8 @@ export function LivePreview({ value, onChange }: Props) {
     let disposed = false;
     let instance: Vditor | undefined;
     let boundEditorElement: HTMLElement | null = null;
+    let boundKeyDown: ((event: KeyboardEvent) => void) | null = null;
+    let boundInput: (() => void) | null = null;
     let initialMarkdown: string | undefined;
     let lastPublished = initial.current;
 
@@ -226,9 +272,12 @@ export function LivePreview({ value, onChange }: Props) {
           }
           initialMarkdown = instance.getValue();
           editor.current = instance;
-          boundEditorElement = element.querySelector<HTMLElement>(".vditor-reset");
-          boundEditorElement?.addEventListener("keydown", handleKeyDown);
-          boundEditorElement?.addEventListener("input", handleInput);
+          // 监听挂在稳定的 host 上，Vditor 重建 .vditor-reset 时仍可接收事件。
+          boundEditorElement = element;
+          boundKeyDown = (event) => handleKeyDown(event);
+          boundInput = () => handleInput();
+          boundEditorElement?.addEventListener("keydown", boundKeyDown, true);
+          boundEditorElement?.addEventListener("input", boundInput, true);
           boundEditorElement?.style.setProperty("--editor-bottom", "50vh");
           const isDark = useAppStore.getState().theme === "dark";
           instance.setTheme(isDark ? "dark" : "classic", isDark ? "dark" : "light", undefined, themePath);
@@ -251,8 +300,8 @@ export function LivePreview({ value, onChange }: Props) {
         instance.destroy();
         editor.current = null;
       }
-      boundEditorElement?.removeEventListener("keydown", handleKeyDown);
-      boundEditorElement?.removeEventListener("input", handleInput);
+      if (boundEditorElement && boundKeyDown) boundEditorElement.removeEventListener("keydown", boundKeyDown, true);
+      if (boundEditorElement && boundInput) boundEditorElement.removeEventListener("input", boundInput, true);
     };
   }, []);
 
@@ -262,25 +311,28 @@ export function LivePreview({ value, onChange }: Props) {
   }, [theme]);
 
   return (
-    <div className="live-editor">
-      {status !== "ready" && (
-        <p className="live-editor-status" role="status">
-          {status === "loading" ? "正在加载编辑器…" : "即时编辑器加载失败，请切换到「源码」继续编辑。"}
+    <div className={`${style["live-editor"]}`}>
+      {status === "failed" && (
+        <p className={`${style["live-editor-status"]}`} role="status">
+          即时编辑器加载失败，请切换到「源码」继续编辑。
         </p>
       )}
-      <div ref={host} className="live-editor-host" />
+      <div
+        ref={host}
+        className={`${style["live-editor-host"]}`}
+      />
       {slashMenu && slashCommands.length > 0 && (
-        <div className="slash-menu" style={{ top: slashMenu.top, left: slashMenu.left }} role="listbox">
+        <div className={`${style["slash-menu"]}`} style={{ top: slashMenu.top, left: slashMenu.left }} role="listbox">
           {slashCommands.map((command, index) => (
             <button
               key={command.id}
-              className={`slash-item ${index === slashSelected ? "active" : ""}`}
+              className={`${style["slash-item"]} ${index === slashSelected ? style.active : ""}`}
               onMouseDown={(event) => { event.preventDefault(); applySlashCommand(command); }}
               role="option"
               aria-selected={index === slashSelected}
             >
-              <span className="slash-label">{command.label}</span>
-              <span className="slash-description">{command.description}</span>
+              <span className={`${style["slash-label"]}`}>{command.label}</span>
+              <span className={`${style["slash-description"]}`}>{command.description}</span>
             </button>
           ))}
         </div>

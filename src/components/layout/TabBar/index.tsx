@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
-import { Icon } from "../../common/Icon/Icon";
+import { Icon } from "../../common/Icon";
 import { useAppStore } from "@/store/useAppStore";
+import style from "./style.module.less";
 
 /** 显示可横向滚动的笔记标签，并固定新建按钮。 */
 export function TabBar() {
@@ -39,20 +40,20 @@ export function TabBar() {
   }, [activePath]);
 
   return (
-    <div className="tabs">
-      <div className="tab-list" ref={listRef}>
+    <div className={`${style.tabs}`}>
+      <div className={`${style["tab-list"]}`} ref={listRef}>
         {tabs.map((tab) => (
           <div
             key={tab.path}
-            className={`tab ${activePath === tab.path ? "active" : ""} ${tab.unsaved ? "unsaved" : ""}`}
+            className={`${style.tab} ${activePath === tab.path ? style.active : ""} ${tab.unsaved ? style.unsaved : ""}`}
             title={tab.unsaved ? "有未保存的更改" : tab.path}
             onClick={() => openNote(tab.path)}
           >
             <Icon name="file" size={14} />
-            <span className="tab-label">{tab.title}</span>
-            <span className="unsaved" />
+            <span className={`${style["tab-label"]}`}>{tab.title}</span>
+            <span className={`${style.unsaved}`} />
             <button
-              className="tab-x"
+              className={`${style["tab-x"]}`}
               title="关闭"
               onClick={(e) => { e.stopPropagation(); closeTab(tab.path); }}
             >
@@ -62,7 +63,7 @@ export function TabBar() {
         ))}
       </div>
       <button
-        className="tab-add"
+        className={`${style["tab-add"]}`}
         title="新建笔记 (⌘N)"
         onClick={() => void createNote()}
       >

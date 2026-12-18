@@ -1,0 +1,26 @@
+/* ============================ RIGHT PANEL ============================ */
+.rightpanel { height: 100%; position: relative; background: var(--bg-panel); border-left: 1px solid var(--bd); display: flex; flex-direction: column; min-width: 0; }
+.panel-resize-separator { position: relative; width: 6px; margin: 0 -3px; z-index: 8; cursor: col-resize; background: transparent; }
+/* 高亮只画中间一条细线，可拖拽的命中区保持 6px。 */
+.panel-resize-separator::after { content: ""; position: absolute; top: 0; bottom: 0; left: 2px; width: 2px; background: color-mix(in srgb, var(--accent) 45%, transparent); opacity: 0; transition: opacity .15s; pointer-events: none; }
+.panel-resize-separator:hover::after, .panel-resize-separator[data-separator="active"]::after { opacity: 1; }
+.rp-tabs { height: 40px; flex-shrink: 0; display: flex; align-items: stretch; gap: 2px; padding: 0 8px; border-bottom: 1px solid var(--bd-soft); }
+.rp-tab { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--fg-3); position: relative; transition: color .15s; }
+.rp-tab:hover { color: var(--fg); }
+.rp-tab.active { color: var(--fg); font-weight: 550; }
+.rp-tab.active::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--accent); }
+.rp-body { flex: 1; overflow-y: auto; padding: 18px 14px 28px; }
+.rp-title { font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--fg-3); margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; }
+.ol-item { display: flex; align-items: center; gap: 8px; padding: 7px 9px; margin-bottom: 3px; border-radius: 6px; color: var(--fg-2); font-size: 12.5px; cursor: pointer; }
+.ol-item:hover { background: var(--bg-hover); color: var(--fg); }
+.ol-item.active { color: var(--accent-2); background: var(--accent-bg); }
+.ol-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--fg-3); flex-shrink: 0; }
+.ol-item.active .ol-dot { background: var(--accent); }
+.ind-1 { padding-left: 22px; }
+.bl { border: 1px solid var(--bd-soft); border-radius: 8px; padding: 11px 12px; margin-bottom: 10px; background: var(--bg-main); cursor: pointer; }
+.bl:hover { border-color: var(--accent); }
+.bl-t { font-size: 12.5px; color: var(--fg); display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-weight: 550; }
+.bl-s { font-size: 11.5px; color: var(--fg-3); line-height: 1.6; }
+.graph { border: 1px solid var(--bd-soft); border-radius: 8px; background: var(--bg-main); padding: 6px; }
+
+
