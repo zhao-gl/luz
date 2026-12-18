@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "../../common/Icon";
 import { useAppStore } from "@/store/useAppStore";
 import style from "./style.module.less";
@@ -11,10 +11,22 @@ export function TabBar() {
   const closeTab = useAppStore((s) => s.closeTab);
   const createNote = useAppStore((s) => s.createNote);
   const listRef = useRef<HTMLDivElement>(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [scrollRatio, setScrollRatio] = useState(1);
+
+  /** 根据标签列表的滚动位置更新底部的细滚动指示器。 */
+  const updateScrollIndicator = () => {
+    const list = listRef.current;
+    if (!list) return;
+    const overflow = list.scrollWidth - list.clientWidth;
+    setScrollProgress(overflow > 0 ? list.scrollLeft / overflow : 0);
+    setScrollRatio(overflow > 0 ? list.clientWidth / list.scrollWidth : 1);
+  };
 
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
+    updateScrollIndicator();
 
     /** 将普通鼠标滚轮转换成横向滚动，保留触控板横滑与缩放快捷键。 */
     const scrollTabs = (event: WheelEvent) => {
@@ -26,8 +38,16 @@ export function TabBar() {
     };
 
     list.addEventListener("wheel", scrollTabs, { passive: false });
-    return () => list.removeEventListener("wheel", scrollTabs);
+    list.addEventListener("scroll", updateScrollIndicator, { passive: true });
+    window.addEventListener("resize", updateScrollIndicator);
+    return () => {
+      list.removeEventListener("wheel", scrollTabs);
+      list.removeEventListener("scroll", updateScrollIndicator);
+      window.removeEventListener("resize", updateScrollIndicator);
+    };
   }, []);
+
+  useEffect(() => { updateScrollIndicator(); }, [tabs.length]);
 
   useEffect(() => {
     const list = listRef.current;
@@ -40,7 +60,7 @@ export function TabBar() {
   }, [activePath]);
 
   return (
-    <div className={`${style.tabs}`}>
+    <div className={`${style.tabs}`} data-island-panel="tabs">
       <div className={`${style["tab-list"]}`} ref={listRef}>
         {tabs.map((tab) => (
           <div
@@ -61,14 +81,22 @@ export function TabBar() {
             </button>
           </div>
         ))}
+        <button
+          className={`${style["tab-add"]}`}
+          title="新建笔记 (⌘N)"
+          onClick={() => void createNote()}
+        >
+          <Icon name="plus" size={14} />
+        </button>
       </div>
-      <button
-        className={`${style["tab-add"]}`}
-        title="新建笔记 (⌘N)"
-        onClick={() => void createNote()}
-      >
-        <Icon name="plus" size={14} />
-      </button>
+      {scrollRatio < 1 && (
+        <div className={`${style["scroll-indicator"]}`} aria-hidden="true">
+          <span
+            className={`${style["scroll-thumb"]}`}
+            style={{ width: `${scrollRatio * 100}%`, left: `${scrollProgress * (1 - scrollRatio) * 100}%` }}
+          />
+        </div>
+      )}
     </div>
   );
 }

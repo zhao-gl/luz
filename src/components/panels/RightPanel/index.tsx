@@ -25,7 +25,7 @@ export function RightPanel() {
   };
 
   return (
-    <aside className={`${style.rightpanel}`} aria-label="右侧面板">
+    <aside className={`${style.rightpanel}`} data-island-panel="rightpanel" aria-label="右侧面板">
       <div className={`${style["rp-tabs"]}`}>
         {TABS.map((t) => (
           <button

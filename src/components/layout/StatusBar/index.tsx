@@ -10,7 +10,7 @@ export function StatusBar() {
   const activeTab = tabs.find((t) => t.path === activePath);
 
   return (
-    <footer className={`${style.statusbar}`}>
+    <footer className={`${style.statusbar}`} data-island-panel="statusbar">
       <div className={`${style["sb-l"]}`}>
         <span className={`${style["sb-item"]}`}><IconDot /> {activeTab?.unsaved ? "未保存" : "已保存"}</span>
         <span className={`${style["sb-sep"]}`} />

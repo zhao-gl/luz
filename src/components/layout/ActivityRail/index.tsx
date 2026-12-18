@@ -21,9 +21,12 @@ export function ActivityRail() {
   const toggleRight = useAppStore((s) => s.toggleRight);
 
   const handle = (id: string) => {
+    if (id === "search") {
+      setPalette(true);
+      return;
+    }
     setActiveRail(id);
     if (id === "files") toggleSidebar();
-    if (id === "search") setPalette(true);
     if (id === "graph") {
       setRightTab("graph");
       if (useAppStore.getState().rightCollapsed) toggleRight();
@@ -31,11 +34,11 @@ export function ActivityRail() {
   };
 
   return (
-    <nav className={`${style.rail}`} aria-label="活动栏">
+    <nav className={`${style.rail}`} data-island-panel="rail" aria-label="活动栏">
       {ITEMS.map((item) => (
         <button
           key={item.id}
-          className={`${style["rail-btn"]} ${active === item.id ? style.active : ""}`}
+          className={`${style["rail-btn"]} ${item.id !== "search" && active === item.id ? style.active : ""}`}
           title={item.title}
           onClick={() => handle(item.id)}
         >

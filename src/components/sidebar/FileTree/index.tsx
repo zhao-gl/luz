@@ -111,7 +111,7 @@ export function FileTree() {
   };
 
   return (
-    <aside className={`${style.sidebar}`} aria-label="文件树" onContextMenu={handleContextMenu}>
+    <aside className={`${style.sidebar}`} data-island-panel="sidebar" aria-label="文件树" onContextMenu={handleContextMenu}>
       <div className={`${style["side-head"]}`}>
         <span className={`${style["side-title"]}`}>My Vault</span>
         <button className={`${style.tbtn}`} title="新建笔记" onClick={() => void createNote()}><Icon name="filePlus" size={14} /></button>
@@ -122,7 +122,6 @@ export function FileTree() {
         <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="查找笔记…" />
       </div>
       <div className={`${style.tree}`}>
-        <div className={`${style["tree-sec"]} ${style.first}`}>文件管理器 <span className={`${style.num}`}>{notes.length}</span></div>
         {filtered.map((node) => <TreeNode key={node.id} node={node} filter={filter} onContextMenu={handleContextMenu} />)}
         {filtered.length === 0 && <div style={{ padding: 16, color: "var(--fg-3)", fontSize: 12 }}>没有匹配的笔记</div>}
       </div>
