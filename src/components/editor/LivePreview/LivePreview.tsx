@@ -170,6 +170,9 @@ export function LivePreview({ value, onChange }: Props) {
     window.setTimeout(refreshSlashMenu, 0);
   };
 
+  /** 在 Vditor 内容更新后刷新斜杠菜单，兼容即时渲染产生的 DOM 变化。 */
+  const handleInput = () => window.setTimeout(refreshSlashMenu, 0);
+
   useEffect(() => { change.current = onChange; }, [onChange]);
 
   useEffect(() => {
@@ -177,6 +180,7 @@ export function LivePreview({ value, onChange }: Props) {
     if (!element) return;
     let disposed = false;
     let instance: Vditor | undefined;
+    let boundEditorElement: HTMLElement | null = null;
     let initialMarkdown: string | undefined;
     let lastPublished = initial.current;
 
@@ -203,7 +207,6 @@ export function LivePreview({ value, onChange }: Props) {
         cache: { enable: false },
         toolbar: [],
         toolbarConfig: { hide: true },
-        keydown: handleKeyDown,
         undoDelay: 150,
         hint: { emojiPath: `${assets}/dist/images/emoji` },
         link: { isOpen: false },
@@ -223,6 +226,10 @@ export function LivePreview({ value, onChange }: Props) {
           }
           initialMarkdown = instance.getValue();
           editor.current = instance;
+          boundEditorElement = element.querySelector<HTMLElement>(".vditor-reset");
+          boundEditorElement?.addEventListener("keydown", handleKeyDown);
+          boundEditorElement?.addEventListener("input", handleInput);
+          boundEditorElement?.style.setProperty("--editor-bottom", "50vh");
           const isDark = useAppStore.getState().theme === "dark";
           instance.setTheme(isDark ? "dark" : "classic", isDark ? "dark" : "light", undefined, themePath);
           setStatus("ready");
@@ -244,6 +251,8 @@ export function LivePreview({ value, onChange }: Props) {
         instance.destroy();
         editor.current = null;
       }
+      boundEditorElement?.removeEventListener("keydown", handleKeyDown);
+      boundEditorElement?.removeEventListener("input", handleInput);
     };
   }, []);
 
@@ -259,7 +268,7 @@ export function LivePreview({ value, onChange }: Props) {
           {status === "loading" ? "正在加载编辑器…" : "即时编辑器加载失败，请切换到「源码」继续编辑。"}
         </p>
       )}
-      <div ref={host} />
+      <div ref={host} className="live-editor-host" />
       {slashMenu && slashCommands.length > 0 && (
         <div className="slash-menu" style={{ top: slashMenu.top, left: slashMenu.left }} role="listbox">
           {slashCommands.map((command, index) => (

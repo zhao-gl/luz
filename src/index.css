@@ -211,19 +211,22 @@ html[data-layout="island"] .tab-add { margin-left: 2px; }
 .em-btn:hover { color: var(--fg); }
 .em-btn.active { background: var(--bg-elev); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
 /* 即时编辑沿用正文宽度、应用配色和外层滚动区。 */
+.live-editor { min-height: 100%; display: flex; flex-direction: column; }
 .live-editor-status { color: var(--fg-2); margin: 0 0 12px; }
+.live-editor-host { flex: 1; min-height: 100%; display: flex; flex-direction: column; }
 .live-editor .vditor {
   --panel-background-color: var(--bg-panel);
   --textarea-background-color: var(--bg-main);
   --textarea-text-color: var(--fg);
   --border-color: var(--bd-soft);
-  border: 0; background: transparent;
+  flex: 1; min-height: 100%; display: flex; flex-direction: column; border: 0; background: transparent;
 }
 .live-editor .vditor-toolbar { display: none !important; }
-.live-editor .vditor-ir { overflow: visible; }
+.live-editor .vditor-ir { flex: 1; min-height: 100%; overflow: visible; }
 .live-editor .vditor-ir > .vditor-reset {
-  min-height: 15rem; padding: 0 !important; background: transparent;
+  height: 100%; min-height: 100%; padding: 0 0 50vh !important; background: transparent;
   color: var(--fg); font-family: var(--font-ui); font-size: 14px; line-height: 1.85;
+  white-space: pre-wrap;
 }
 .live-editor .vditor-reset ol { list-style-type: decimal; padding-left: 2em; }
 .live-editor .vditor-reset ol li::marker { color: var(--fg-2); }
@@ -240,7 +243,7 @@ html[data-layout="island"] .tab-add { margin-left: 2px; }
 .live-editor .vditor-ir .vditor-reset hr:first-of-type,
 .doc-body > hr:first-child { display: none; }
 .live-editor .vditor-reset a { color: var(--accent-2); }
-.doc { max-width: 760px; margin: 0 auto; padding: 18px clamp(16px, 8cqi, 56px) 96px; }
+.doc { max-width: 760px; min-height: 100%; margin: 0 auto; padding: 18px clamp(16px, 8cqi, 56px) 96px; }
 .doc-icon { width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 18px; background: linear-gradient(145deg, rgba(167,139,250,.22), rgba(124,92,240,.08)); border: 1px solid rgba(167,139,250,.3); color: var(--accent-2); }
 .doc-title { font-size: clamp(24px, 5cqi, 33px); line-height: 1.25; font-weight: 700; letter-spacing: -.025em; margin: 0 0 22px; overflow-wrap: anywhere; }
 .props { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 11px 22px; padding: 14px 16px; border: 1px solid var(--bd-soft); border-radius: 10px; background: var(--bg-panel); margin-bottom: 30px; }
