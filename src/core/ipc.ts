@@ -110,6 +110,9 @@ const mock = {
     n.content = content;
     n.modified = Date.now() / 1000;
     n.title = content.match(/^# (.*)$/m)?.[1] ?? n.title;
+    const slash = path.lastIndexOf("/");
+    const nextPath = `${path.slice(0, slash + 1)}${n.title}.md`;
+    if (nextPath !== path && !MOCK_NOTES.some((item) => item.path === nextPath)) n.path = nextPath;
     return n;
   },
   /** 新建一篇浏览器预览笔记。 */
@@ -129,6 +132,24 @@ const mock = {
     const inside = (candidate: string) => candidate === path || (kind === "folder" && candidate.startsWith(`${path}/`));
     MOCK_NOTES.splice(0, MOCK_NOTES.length, ...MOCK_NOTES.filter((note) => !inside(note.path)));
     MOCK_EXTRA_FOLDERS.splice(0, MOCK_EXTRA_FOLDERS.length, ...MOCK_EXTRA_FOLDERS.filter((folder) => !inside(folder)));
+  },
+  renameEntry: async (path: string, kind: VaultNode["kind"], name: string) => {
+    const baseName = kind === "file" ? name.replace(/\.md$/i, "") : name;
+    const nextPath = kind === "file"
+      ? `${path.slice(0, path.lastIndexOf("/") + 1)}${baseName}.md`
+      : `${path.slice(0, path.lastIndexOf("/") + 1)}${baseName}`;
+    if (kind === "file") {
+      const note = MOCK_NOTES.find((item) => item.path === path);
+      if (note) {
+        note.path = nextPath;
+        note.content = note.content.replace(/^(# ).*$/m, `$1${baseName}`);
+        note.title = baseName;
+      }
+    } else {
+      for (const note of MOCK_NOTES) if (note.path.startsWith(`${path}/`)) note.path = `${nextPath}${note.path.slice(path.length)}`;
+      for (let i = 0; i < MOCK_EXTRA_FOLDERS.length; i++) if (MOCK_EXTRA_FOLDERS[i] === path || MOCK_EXTRA_FOLDERS[i].startsWith(`${path}/`)) MOCK_EXTRA_FOLDERS[i] = `${nextPath}${MOCK_EXTRA_FOLDERS[i].slice(path.length)}`;
+    }
+    return nextPath;
   },
   vaultRoot: async () => MOCK_VAULT_ROOT,
   setVaultRoot: async (path: string) => {
@@ -167,6 +188,7 @@ const tauriIpc = {
   createFolder: (path: string) => invoke<void>("create_folder", { path }),
   /** 请求桌面端回收库内的文件或文件夹。 */
   trashEntry: (path: string, kind: VaultNode["kind"]) => invoke<void>("trash_entry", { path, kind }),
+  renameEntry: (path: string, kind: VaultNode["kind"], name: string) => invoke<string>("rename_entry", { path, kind, name }),
   vaultRoot: () => invoke<string>("vault_root"),
   setVaultRoot: (path: string) => invoke<string>("set_vault_root", { path }),
   parseMarkdown: (content: string) => invoke<RenderedNote>("parse_markdown", { content }),

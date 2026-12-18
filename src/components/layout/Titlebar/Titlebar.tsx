@@ -1,5 +1,5 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { Icon } from "./Icon";
+import { Icon } from "../../common/Icon/Icon";
 import { isTauri } from "@/core/ipc";
 import { useAppStore } from "@/store/useAppStore";
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Icon } from "./Icon";
-import { LivePreview } from "./LivePreview";
+import { Icon } from "../../common/Icon/Icon";
+import { LivePreview } from "../LivePreview/LivePreview";
 import { useAppStore } from "@/store/useAppStore";
 import type { EditorMode } from "@/types";
 
@@ -93,8 +93,6 @@ export function Editor() {
 
       <div className="editor-scroll">
         <article className="doc">
-          <h1 className="doc-title">{note.title}</h1>
-
           {editorMode === "source" && (
             <textarea
               className="editor-textarea"

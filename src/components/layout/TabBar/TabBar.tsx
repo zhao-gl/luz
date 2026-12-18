@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Icon } from "./Icon";
+import { Icon } from "../../common/Icon/Icon";
 import { useAppStore } from "@/store/useAppStore";
 
 /** 显示可横向滚动的笔记标签，并固定新建按钮。 */

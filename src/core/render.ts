@@ -34,7 +34,7 @@ export function renderInline(src: string): string {
   return s.replace(/\u0000(\d+)\u0000/g, (_m, i: string) => codes[Number(i)] ?? "");
 }
 
-function renderBlock(block: string): string {
+function renderBlock(block: string, headingAnchor?: string): string {
   const trimmed = block.trim();
   if (!trimmed) return "";
 
@@ -48,7 +48,8 @@ function renderBlock(block: string): string {
   const heading = trimmed.match(/^(#{1,6})\s+(.*)$/);
   if (heading && !trimmed.includes("\n")) {
     const level = heading[1].length;
-    return `<h${level}>${renderInline(heading[2])}</h${level}>`;
+    const id = headingAnchor ? ` id="${headingAnchor}"` : "";
+    return `<h${level}${id}>${renderInline(heading[2])}</h${level}>`;
   }
 
   // blockquote
@@ -100,9 +101,14 @@ function renderBlock(block: string): string {
 
 /** Render a whole markdown document (blocks separated by blank lines). */
 export function renderMarkdownClient(md: string): string {
+  let headingIndex = 0;
   return md
     .replace(/\r\n/g, "\n")
     .split(/\n{2,}/)
-    .map(renderBlock)
+    .map((block) => {
+      const isHeading = /^(#{1,6})\s+.*$/m.test(block.trim()) && !block.trim().includes("\n");
+      const anchor = isHeading ? `h${headingIndex++}` : undefined;
+      return renderBlock(block, anchor);
+    })
     .join("");
 }

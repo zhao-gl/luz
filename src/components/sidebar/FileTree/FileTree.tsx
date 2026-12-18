@@ -1,8 +1,9 @@
 import { useState } from "react";
 import type { MouseEvent } from "react";
-import { Icon } from "./Icon";
+import { Icon } from "../../common/Icon/Icon";
 import { useAppStore } from "@/store/useAppStore";
 import type { CtxItem, VaultNode } from "@/types";
+import { getParentPath } from "@/utils/path";
 
 interface TreeNodeProps {
   node: VaultNode;
@@ -65,19 +66,17 @@ function nodeContains(node: VaultNode, filter: string): boolean {
 }
 
 /** 返回文件所在的父目录，用于在文件菜单中创建同级项目。 */
-function parentFolder(path: string): string {
-  const slash = path.lastIndexOf("/");
-  return slash < 0 ? "" : path.slice(0, slash);
-}
-
 export function FileTree() {
   const tree = useAppStore((s) => s.tree);
   const notes = useAppStore((s) => s.notes);
   const createNote = useAppStore((s) => s.createNote);
   const createFolder = useAppStore((s) => s.createFolder);
   const trashEntry = useAppStore((s) => s.trashEntry);
+  const renameEntry = useAppStore((s) => s.renameEntry);
   const openCtxMenu = useAppStore((s) => s.openCtxMenu);
   const [filter, setFilter] = useState("");
+  const [renameTarget, setRenameTarget] = useState<{ path: string; kind: VaultNode["kind"]; name: string } | null>(null);
+  const [renameError, setRenameError] = useState("");
 
   const filtered = tree.filter((node) => nodeContains(node, filter));
 
@@ -88,10 +87,15 @@ export function FileTree() {
     e.preventDefault();
     e.stopPropagation();
     const row = target.closest(".tree-row") as HTMLElement | null;
-    const folder = node?.kind === "folder" ? node.path : node ? parentFolder(node.path) : row?.dataset.folder ?? "";
+    const folder = node?.kind === "folder" ? node.path : node ? getParentPath(node.path) : row?.dataset.folder ?? "";
     const selectedPath = node?.path ?? row?.dataset.path ?? folder;
     const selectedKind = node?.kind ?? (row?.dataset.path ? "file" : row?.dataset.folder ? "folder" : undefined);
     const deleteItem: CtxItem[] = selectedKind ? [
+      { label: "重命名", icon: "edit", onClick: () => {
+        const initial = node?.name ?? selectedPath.split("/").pop() ?? "";
+        setRenameTarget({ path: selectedPath, kind: selectedKind, name: selectedKind === "file" ? initial.replace(/\.md$/i, "") : initial });
+        setRenameError("");
+      } },
       { divider: true },
       { label: selectedKind === "folder" ? "删除文件夹" : "删除文件", icon: "trash", danger: true, onClick: () => {
         const label = selectedKind === "folder" ? "文件夹" : "文件";
@@ -122,6 +126,47 @@ export function FileTree() {
         {filtered.length === 0 && <div style={{ padding: 16, color: "var(--fg-3)", fontSize: 12 }}>没有匹配的笔记</div>}
       </div>
       <div className="side-foot"><span>{notes.length} 篇笔记</span><span>本地存储</span></div>
+      {renameTarget && (
+        <div className="rename-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setRenameTarget(null); }}>
+          <form
+            className="rename-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="rename-title"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              const name = renameTarget.name.trim();
+              if (!name) { setRenameError("请输入名称"); return; }
+              try {
+                await renameEntry(renameTarget.path, renameTarget.kind, name);
+                setRenameTarget(null);
+              } catch {
+                setRenameError("名称无效或已有同名项目");
+              }
+            }}
+          >
+            <h2 id="rename-title">重命名{renameTarget.kind === "folder" ? "文件夹" : "文件"}</h2>
+            <label className="rename-label" htmlFor="rename-name">名称</label>
+            <div className="rename-input-wrap">
+              <input
+                id="rename-name"
+                autoFocus
+                value={renameTarget.name}
+                onFocus={(event) => event.currentTarget.select()}
+                onKeyDown={(event) => { if (event.key === "Escape") setRenameTarget(null); }}
+                onChange={(event) => { setRenameTarget({ ...renameTarget, name: event.target.value }); setRenameError(""); }}
+                aria-describedby={renameError ? "rename-error" : undefined}
+              />
+              {renameTarget.kind === "file" && <span className="rename-extension">.md</span>}
+            </div>
+            {renameError && <p className="rename-error" id="rename-error" role="alert">{renameError}</p>}
+            <div className="rename-actions">
+              <button type="button" className="rename-cancel" onClick={() => setRenameTarget(null)}>取消</button>
+              <button type="submit" className="rename-confirm">保存</button>
+            </div>
+          </form>
+        </div>
+      )}
     </aside>
   );
 }

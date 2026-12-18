@@ -31,6 +31,11 @@ pub fn trash_entry(path: String, kind: NodeKind) -> Result<(), String> {
 }
 
 #[tauri::command]
+pub fn rename_entry(path: String, kind: NodeKind, name: String) -> Result<String, String> {
+    state().vault.write().rename(&path, kind, &name).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 pub fn create_note(path: String, content: Option<String>) -> Result<Note, String> {
     state().vault.write().create(&path, content.as_deref().unwrap_or("# 未命名笔记\n")).map_err(|e| e.to_string())
 }

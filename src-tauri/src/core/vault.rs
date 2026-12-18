@@ -177,7 +177,24 @@ impl Vault {
 
     /// Write a note to disk and refresh the cache entry.
     pub fn write(&mut self, rel: &str, content: &str) -> Result<Note> {
-        let full = self.resolve(rel)?;
+        let title = title_from_markdown(content);
+        let mut target_rel = rel.to_string();
+        if let Some(title) = title.as_deref() {
+            let safe: String = title.trim().chars().map(|ch| if "/\\:*?\"<>|".contains(ch) { '_' } else { ch }).collect();
+            if !safe.is_empty() {
+                let old = Path::new(rel);
+                let parent = old.parent().unwrap_or_else(|| Path::new(""));
+                let desired = parent.join(format!("{safe}.md")).to_string_lossy().replace('\\', "/");
+                if desired != rel {
+                    let source = self.resolve(rel)?;
+                    let destination = self.resolve(&desired)?;
+                    if destination.exists() { return Err(VaultError::InvalidPath); }
+                    fs::rename(&source, &destination)?;
+                    target_rel = desired;
+                }
+            }
+        }
+        let full = self.resolve(&target_rel)?;
         if let Some(parent) = full.parent() {
             fs::create_dir_all(parent)?;
         }
@@ -188,14 +205,60 @@ impl Vault {
             .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
             .map(|d| d.as_secs() as i64)
             .unwrap_or(0);
-        let title = title_from_markdown(content)
-            .unwrap_or_else(|| Path::new(rel).file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| rel.to_string()));
+        let title = title.unwrap_or_else(|| Path::new(&target_rel).file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| target_rel.clone()));
         let note = Note {
-            id: stable_id(rel), title, path: rel.to_string(),
+            id: stable_id(&target_rel), title, path: target_rel.clone(),
             content: content.to_string(), modified, created: modified,
         };
-        self.cache.insert(rel.to_string(), note.clone());
+        self.cache.remove(rel);
+        self.cache.insert(target_rel, note.clone());
         Ok(note)
+    }
+
+    /// 重命名库内文件或目录，并同步更新笔记标题和缓存路径。
+    pub fn rename(&mut self, rel: &str, kind: NodeKind, name: &str) -> Result<String> {
+        let name = name.trim();
+        if name.is_empty() || name == "." || name == ".." || name.chars().any(|ch| "/\\:*?\"<>|".contains(ch)) {
+            return Err(VaultError::InvalidPath);
+        }
+        let path = Path::new(rel);
+        if rel.is_empty() || path.components().any(|part| !matches!(part, Component::Normal(_))) {
+            return Err(VaultError::InvalidPath);
+        }
+        let source = self.resolve(rel)?;
+        let metadata = fs::symlink_metadata(&source)?;
+        let valid_kind = match kind {
+            NodeKind::File => metadata.is_file() && source.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("md")),
+            NodeKind::Folder => metadata.is_dir(),
+        };
+        if !valid_kind { return Err(VaultError::InvalidPath); }
+        let basename = if kind == NodeKind::File { name.strip_suffix(".md").or_else(|| name.strip_suffix(".MD")).unwrap_or(name) } else { name };
+        let parent = path.parent().unwrap_or_else(|| Path::new(""));
+        let next_rel = parent.join(if kind == NodeKind::File { format!("{basename}.md") } else { basename.to_string() }).to_string_lossy().replace('\\', "/");
+        if next_rel == rel { return Ok(next_rel); }
+        let destination = self.resolve(&next_rel)?;
+        if destination.exists() { return Err(VaultError::InvalidPath); }
+        if kind == NodeKind::File {
+            let note = self.cache.get(rel).cloned().ok_or(VaultError::InvalidPath)?;
+            let updated = if let Some(line) = note.content.lines().find(|line| line.trim_start().starts_with("# ")) {
+                note.content.replacen(line, &format!("# {basename}"), 1)
+            } else { format!("# {basename}\n\n{}", note.content) };
+            fs::rename(&source, &destination)?;
+            self.cache.remove(rel);
+            self.write(&next_rel, &updated)?;
+        } else {
+            fs::rename(&source, &destination)?;
+            let affected: Vec<_> = self.cache.keys().filter(|key| key.starts_with(&format!("{rel}/"))).cloned().collect();
+            for old in affected {
+                if let Some(mut note) = self.cache.remove(&old) {
+                    let new = format!("{next_rel}{}", &old[rel.len()..]);
+                    note.path = new.clone();
+                    note.id = stable_id(&new);
+                    self.cache.insert(new, note);
+                }
+            }
+        }
+        Ok(next_rel)
     }
 
     pub fn create(&mut self, rel: &str, content: &str) -> Result<Note> {

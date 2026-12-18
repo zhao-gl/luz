@@ -1,4 +1,4 @@
-import { Icon } from "./Icon";
+import { Icon } from "../../common/Icon/Icon";
 import { useAppStore } from "@/store/useAppStore";
 import type { RightPanelTab } from "@/types";
 
@@ -15,6 +15,13 @@ export function RightPanel() {
   const rendered = useAppStore((s) => s.rendered);
   const backlinks = useAppStore((s) => s.backlinks);
   const note = useAppStore((s) => s.notes.find((n) => n.path === s.activePath));
+
+  /** 滚动编辑区到对应标题，并兼容即时编辑和只读预览两种 DOM。 */
+  const scrollToHeading = (anchor: string, index: number) => {
+    const target = document.getElementById(anchor)
+      ?? document.querySelectorAll<HTMLElement>(".doc-body h1, .doc-body h2, .doc-body h3, .doc-body h4, .doc-body h5, .doc-body h6, .live-editor h1, .live-editor h2, .live-editor h3, .live-editor h4, .live-editor h5, .live-editor h6")[index];
+    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
     <aside className="rightpanel" aria-label="右侧面板">
@@ -35,7 +42,12 @@ export function RightPanel() {
           <>
             <div className="rp-title">本页大纲</div>
             {(rendered?.headings ?? []).map((h, i) => (
-              <div className={`ol-item ${i === 0 ? "active" : ""} ${h.level > 2 ? "ind-1" : ""}`} key={h.anchor}>
+              <div
+                className={`ol-item ${i === 0 ? "active" : ""}`}
+                style={{ paddingLeft: `${8 + Math.max(h.level - 1, 0) * 12}px` }}
+                key={h.anchor}
+                onClick={() => scrollToHeading(h.anchor, i)}
+              >
                 <span className="ol-dot" />{h.text}
               </div>
             ))}
@@ -77,10 +89,10 @@ export function RightPanel() {
         {rightTab === "info" && (
           <>
             <div className="rp-title">文件信息</div>
-            <div className="prop" style={{ margin: "7px 0" }}><span className="pk">路径</span><span className="pv" style={{ fontSize: 11.5 }}>{note?.path ?? "-"}</span></div>
-            <div className="prop" style={{ margin: "7px 0" }}><span className="pk">字数</span><span className="pv" style={{ fontSize: 11.5 }}>{rendered?.wordCount ?? 0}</span></div>
-            <div className="prop" style={{ margin: "7px 0" }}><span className="pk">链接</span><span className="pv" style={{ fontSize: 11.5 }}>{rendered?.links.length ?? 0}</span></div>
-            <div className="prop" style={{ margin: "7px 0" }}><span className="pk">格式</span><span className="pv" style={{ fontSize: 11.5 }}>Markdown · UTF-8</span></div>
+            <div className="prop" style={{ margin: "10px 0" }}><span className="pk">路径</span><span className="pv" style={{ fontSize: 11.5 }}>{note?.path ?? "-"}</span></div>
+            <div className="prop" style={{ margin: "10px 0" }}><span className="pk">字数</span><span className="pv" style={{ fontSize: 11.5 }}>{rendered?.wordCount ?? 0}</span></div>
+            <div className="prop" style={{ margin: "10px 0" }}><span className="pk">链接</span><span className="pv" style={{ fontSize: 11.5 }}>{rendered?.links.length ?? 0}</span></div>
+            <div className="prop" style={{ margin: "10px 0" }}><span className="pk">格式</span><span className="pv" style={{ fontSize: 11.5 }}>Markdown · UTF-8</span></div>
           </>
         )}
       </div>

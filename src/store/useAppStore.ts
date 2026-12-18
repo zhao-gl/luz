@@ -1,5 +1,7 @@
 import { create } from "zustand";
 import { ipc } from "@/core/ipc";
+import { sanitizeMarkdownHtml } from "@/utils/markdown";
+import { joinVaultPath } from "@/utils/path";
 import type {
   Note, VaultNode, RenderedNote, SearchResult, PluginInfo,
   LayoutMode, Theme, RightPanelTab, EditorMode, CtxItem, CtxMenuState,
@@ -44,6 +46,7 @@ interface AppState {
   createNote: (folder?: string) => Promise<void>;
   createFolder: (folder?: string) => Promise<void>;
   trashEntry: (path: string, kind: VaultNode["kind"]) => Promise<void>;
+  renameEntry: (path: string, kind: VaultNode["kind"], name: string) => Promise<void>;
   runSearch: (q: string) => Promise<void>;
   setTheme: (t: Theme) => void;
   setLayout: (l: LayoutMode) => void;
@@ -51,6 +54,8 @@ interface AppState {
   setEditorMode: (m: EditorMode) => void;
   toggleSidebar: () => void;
   toggleRight: () => void;
+  setSidebarCollapsed: (v: boolean) => void;
+  setRightCollapsed: (v: boolean) => void;
   setPalette: (v: boolean) => void;
   setSettings: (v: boolean, section?: AppState["settingsSection"]) => void;
   setActiveRail: (id: string) => void;
@@ -64,15 +69,6 @@ interface AppState {
 
 const THEME_KEY = "lumen.theme";
 const LAYOUT_KEY = "lumen.layout";
-
-function parseMarkdownHtml(html: string): string {
-  // Strip <script> for safety; markdown is local but be defensive.
-  return html.replace(/<script[\s\S]*?<\/script>/gi, "");
-}
-
-function joinPath(folder: string | undefined, name: string): string {
-  return folder ? `${folder}/${name}` : name;
-}
 
 export const useAppStore = create<AppState>((set, get) => ({
   tree: [], notes: [], activePath: null, tabs: [], rendered: null,
@@ -119,7 +115,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         const tabs = exists ? s.tabs : [...s.tabs, { path, title: note.title, unsaved: false }];
         return {
           activePath: path, tabs,
-          rendered: { ...rendered, html: parseMarkdownHtml(rendered.html) },
+          rendered: { ...rendered, html: sanitizeMarkdownHtml(rendered.html) },
           backlinks,
           notes: s.notes.some((n) => n.path === path) ? s.notes : [note, ...s.notes],
         };
@@ -141,26 +137,30 @@ export const useAppStore = create<AppState>((set, get) => ({
     try {
       const note = await ipc.writeNote(path, content);
       const rendered = await ipc.parseMarkdown(content);
+      const nextPath = note.path;
       set((s) => ({
-        tabs: s.tabs.map((t) => t.path === path ? { ...t, unsaved: false, title: note.title } : t),
+        tabs: s.tabs.map((t) => t.path === path ? { ...t, path: nextPath, unsaved: false, title: note.title } : t),
         notes: s.notes.map((n) => n.path === path ? note : n),
-        ...(s.activePath === path ? { rendered: { ...rendered, html: parseMarkdownHtml(rendered.html) } } : {}),
+          ...(s.activePath === path ? { activePath: nextPath, rendered: { ...rendered, html: sanitizeMarkdownHtml(rendered.html) } } : {}),
       }));
+      if (nextPath !== path) set({ tree: await ipc.listTree() });
     } catch (err) { console.error("save failed:", err); }
   },
 
   createNote: async (folder) => {
-    const path = joinPath(folder, `未命名笔记 - ${Date.now()}.md`);
+    const title = `未命名笔记 - ${Date.now()}`;
+    const path = joinVaultPath(folder, `${title}.md`);
     try {
-      const note = await ipc.createNote(path, "# 未命名笔记\n\n开始写作…\n");
+      const note = await ipc.createNote(path, `# ${title}\n\n开始写作…\n`);
       const tree = await ipc.listTree();
       set((s) => ({ tree, notes: [note, ...s.notes] }));
-      await get().openNote(path);
+      // 桌面端会根据 Markdown 标题将临时文件名改成正式路径，使用返回结果打开笔记。
+      await get().openNote(note.path);
     } catch (err) { console.error("create failed:", err); }
   },
 
   createFolder: async (folder) => {
-    const path = joinPath(folder, `新建文件夹 ${Date.now().toString().slice(-4)}`);
+    const path = joinVaultPath(folder, `新建文件夹 ${Date.now().toString().slice(-4)}`);
     try {
       await ipc.createFolder(path);
       const tree = await ipc.listTree();
@@ -188,6 +188,22 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (removedActive && next && get().activePath === null) await get().openNote(next);
   },
 
+  renameEntry: async (path, kind, name) => {
+    const nextPath = await ipc.renameEntry(path, kind, name.trim());
+    const remap = (candidate: string) => candidate === path || (kind === "folder" && candidate.startsWith(`${path}/`))
+      ? `${nextPath}${candidate.slice(path.length)}` : candidate;
+    const [tree, notes] = await Promise.all([ipc.listTree(), ipc.listNotes()]);
+    const current = get();
+    const renamedActive = current.activePath ? remap(current.activePath) : null;
+    set({
+      tree,
+      notes,
+      tabs: current.tabs.map((tab) => ({ ...tab, path: remap(tab.path), title: notes.find((note) => note.path === remap(tab.path))?.title ?? tab.title })),
+      activePath: renamedActive,
+    });
+    if (renamedActive && renamedActive !== current.activePath) await get().openNote(renamedActive);
+  },
+
   runSearch: async (q) => {
     if (!q.trim()) { set({ searchResult: null }); return; }
     try { set({ searchResult: await ipc.search(q, 20) }); }
@@ -204,8 +220,12 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
   setRightTab: (rightTab) => set({ rightTab }),
   setEditorMode: (editorMode) => set({ editorMode }),
-  toggleSidebar: () => { set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })); get().applyThemeToDom(); },
-  toggleRight: () => { set((s) => ({ rightCollapsed: !s.rightCollapsed })); get().applyThemeToDom(); },
+  toggleSidebar: () => get().setSidebarCollapsed(!get().sidebarCollapsed),
+  toggleRight: () => get().setRightCollapsed(!get().rightCollapsed),
+  /** 直接指定侧栏的折叠状态，并同步根节点上的样式类。 */
+  setSidebarCollapsed: (sidebarCollapsed) => { set({ sidebarCollapsed }); get().applyThemeToDom(); },
+  /** 直接指定右侧面板的折叠状态，并同步根节点上的样式类。 */
+  setRightCollapsed: (rightCollapsed) => { set({ rightCollapsed }); get().applyThemeToDom(); },
   setPalette: (paletteOpen) => set({ paletteOpen }),
   setSettings: (settingsOpen, section) => set((s) => ({ settingsOpen, settingsSection: section ?? s.settingsSection })),
   setActiveRail: (activeRail) => set({ activeRail }),

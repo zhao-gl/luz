@@ -1,4 +1,4 @@
-import { Icon } from "./Icon";
+import { Icon } from "../../common/Icon/Icon";
 import { useAppStore } from "@/store/useAppStore";
 
 const ITEMS = [

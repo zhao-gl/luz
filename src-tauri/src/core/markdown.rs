@@ -61,7 +61,13 @@ pub fn render_markdown(input: &str, config: &MarkdownConfig) -> RenderedNote {
                 in_heading = true;
                 heading_text.clear();
                 heading_level = heading_level_value(level);
-                Event::Start(Tag::Heading { level, id: None, classes: vec![], attrs: vec![] })
+                let anchor = format!("h{}", heading_index);
+                Event::Start(Tag::Heading {
+                    level,
+                    id: Some(anchor.into()),
+                    classes: vec![],
+                    attrs: vec![],
+                })
             }
             Event::End(TagEnd::Heading(_)) => {
                 if in_heading {
@@ -71,7 +77,15 @@ pub fn render_markdown(input: &str, config: &MarkdownConfig) -> RenderedNote {
                     headings.push(Heading { level: heading_level, text, anchor });
                     in_heading = false;
                 }
-                Event::End(TagEnd::Heading(HeadingLevel::H1))
+                let level = match heading_level {
+                    1 => HeadingLevel::H1,
+                    2 => HeadingLevel::H2,
+                    3 => HeadingLevel::H3,
+                    4 => HeadingLevel::H4,
+                    5 => HeadingLevel::H5,
+                    _ => HeadingLevel::H6,
+                };
+                Event::End(TagEnd::Heading(level))
             }
             Event::Text(t) if in_heading => {
                 heading_text.push_str(&t);

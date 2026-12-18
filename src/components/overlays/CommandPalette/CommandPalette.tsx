@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Icon } from "./Icon";
+import { Icon } from "../../common/Icon/Icon";
 import { useAppStore } from "@/store/useAppStore";
 
 interface Command { id: string; title: string; icon: string; hint?: string; run: () => void }
