@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type Vditor from "vditor";
 import { useAppStore } from "@/store/useAppStore";
+import { Button } from "@/components/ui/button";
 import "vditor/dist/index.css";
 import style from "../Editor/style.module.less";
 
@@ -43,7 +44,7 @@ function filterSlashCommands(query: string): SlashCommand[] {
   return SLASH_COMMANDS.filter((command) => command.label.toLowerCase().includes(normalized) || command.id.includes(normalized));
 }
 
-/** 将可编辑区域内的字符偏移转换成 DOM Range。 */
+/** 将当前段落内的字符偏移转换成 DOM Range。 */
 function createTextRange(root: HTMLElement, start: number, end: number): Range | null {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   let offset = 0;
@@ -64,6 +65,13 @@ function createTextRange(root: HTMLElement, start: number, end: number): Range |
   range.setStart(startPoint.node, Math.max(0, startPoint.offset));
   range.setEnd(endPoint.node, Math.max(0, endPoint.offset));
   return range;
+}
+
+/** 获取光标所在的 Markdown 块，避免跨段落误判斜杠指令。 */
+function getCaretBlock(root: HTMLElement, node: Node): HTMLElement {
+  const element = node instanceof HTMLElement ? node : node.parentElement;
+  const block = element?.closest<HTMLElement>("p, li, h1, h2, h3, h4, h5, h6, blockquote, pre");
+  return block && root.contains(block) ? block : root;
 }
 
 /** 挂载单篇笔记的即时编辑器，按 Markdown 原文向外提交修改。 */
@@ -92,7 +100,7 @@ export function LivePreview({ value, onChange }: Props) {
     setSlashSelected(0);
   };
 
-  /** 根据当前光标位置识别行首斜杠指令，并记录待替换范围。 */
+  /** 根据光标所在段落识别斜杠指令，并记录待替换范围。 */
   const refreshSlashMenu = () => {
     const root = host.current?.querySelector<HTMLElement>(".vditor-reset");
     const selection = window.getSelection();
@@ -100,35 +108,24 @@ export function LivePreview({ value, onChange }: Props) {
       closeSlashMenu();
       return;
     }
-    if (!selection?.rangeCount || !selection.isCollapsed || !root.contains(selection.anchorNode)) {
-      const text = root.textContent ?? "";
-      const fallback = text.match(/(?:^|\s)\/([^\s]*)$/);
-      if (!fallback) {
-        closeSlashMenu();
-        return;
-      }
-      const query = fallback[1];
-      slashRange.current = createTextRange(root, text.length - query.length - 1, text.length);
-      const rect = root.getBoundingClientRect();
-      const next = { query, top: rect.top + 30, left: rect.left + 12 };
-      slashState.current = { query, selected: 0 };
-      slashMenuRef.current = next;
-      setSlashSelected(0);
-      setSlashMenu(next);
+    if (!selection?.rangeCount || !selection.isCollapsed || !selection.anchorNode || !root.contains(selection.anchorNode)) {
+      closeSlashMenu();
       return;
     }
+    const block = getCaretBlock(root, selection.anchorNode);
     const beforeRange = document.createRange();
-    beforeRange.selectNodeContents(root);
+    beforeRange.selectNodeContents(block);
     beforeRange.setEnd(selection.anchorNode!, selection.anchorOffset);
     const before = beforeRange.toString();
-    const line = before.slice(before.lastIndexOf("\n") + 1);
+    const lineStart = Math.max(before.lastIndexOf("\n"), before.lastIndexOf("\r")) + 1;
+    const line = before.slice(lineStart);
     const match = line.match(/(?:^|\s)\/([^\s]*)$/);
     if (!match) {
       closeSlashMenu();
       return;
     }
-    const slashOffset = before.length - match[1].length - 1;
-    slashRange.current = createTextRange(root, slashOffset, before.length);
+    const slashOffset = lineStart + line.length - match[1].length - 1;
+    slashRange.current = createTextRange(block, slashOffset, before.length);
     if (!slashRange.current) {
       closeSlashMenu();
       return;
@@ -141,39 +138,17 @@ export function LivePreview({ value, onChange }: Props) {
     setSlashMenu(next);
   };
 
-  /** 在光标附近立即展示斜杠菜单，作为 Vditor 光标转换前的触发兜底。 */
-  const showSlashMenuAtCaret = () => {
-    const root = host.current?.querySelector<HTMLElement>(".vditor-reset");
-    const selection = window.getSelection();
-    if (!root) return;
-    const text = root.textContent ?? "";
-    const slashIndex = text.lastIndexOf("/");
-    const query = slashIndex >= 0 ? text.slice(slashIndex + 1).split(/\s/, 1)[0] : "";
-    if (slashIndex >= 0 && !text.slice(slashIndex + 1).includes(" ")) {
-      slashRange.current = createTextRange(root, slashIndex, text.length);
-    }
-    const rect = selection?.rangeCount ? selection.getRangeAt(0).getBoundingClientRect() : root.getBoundingClientRect();
-    const next = { query, top: (rect.bottom || rect.top + 24) + 6, left: rect.left || root.getBoundingClientRect().left + 12 };
-    slashState.current = { query, selected: 0 };
-    slashMenuRef.current = next;
-    setSlashSelected(0);
-    setSlashMenu(next);
-  };
-
   /** 用选中的斜杠指令替换触发文本，并通知 Vditor 保存内容。 */
   const applySlashCommand = (command: SlashCommand) => {
     const range = slashRange.current;
     const root = host.current?.querySelector<HTMLElement>(".vditor-reset");
     if (!range || !root) return;
     range.deleteContents();
-    const inserted = document.createTextNode(command.markdown);
-    range.insertNode(inserted);
-    range.setStartAfter(inserted);
     range.collapse(true);
     const selection = window.getSelection();
     selection?.removeAllRanges();
     selection?.addRange(range);
-    root.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: command.markdown }));
+    editor.current?.insertValue(command.markdown);
     closeSlashMenu();
   };
 
@@ -205,10 +180,7 @@ export function LivePreview({ value, onChange }: Props) {
       }
     }
     if (event.key === "/") {
-      window.setTimeout(() => {
-        refreshSlashMenu();
-        if (!slashMenuRef.current) showSlashMenuAtCaret();
-      }, 0);
+      window.setTimeout(refreshSlashMenu, 0);
       return;
     }
     window.setTimeout(refreshSlashMenu, 0);
@@ -278,7 +250,6 @@ export function LivePreview({ value, onChange }: Props) {
           boundInput = () => handleInput();
           boundEditorElement?.addEventListener("keydown", boundKeyDown, true);
           boundEditorElement?.addEventListener("input", boundInput, true);
-          boundEditorElement?.style.setProperty("--editor-bottom", "50vh");
           const isDark = useAppStore.getState().theme === "dark";
           instance.setTheme(isDark ? "dark" : "classic", isDark ? "dark" : "light", undefined, themePath);
           setStatus("ready");
@@ -324,7 +295,9 @@ export function LivePreview({ value, onChange }: Props) {
       {slashMenu && slashCommands.length > 0 && (
         <div className={`${style["slash-menu"]}`} style={{ top: slashMenu.top, left: slashMenu.left }} role="listbox">
           {slashCommands.map((command, index) => (
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               key={command.id}
               className={`${style["slash-item"]} ${index === slashSelected ? style.active : ""}`}
               onMouseDown={(event) => { event.preventDefault(); applySlashCommand(command); }}
@@ -333,7 +306,7 @@ export function LivePreview({ value, onChange }: Props) {
             >
               <span className={`${style["slash-label"]}`}>{command.label}</span>
               <span className={`${style["slash-description"]}`}>{command.description}</span>
-            </button>
+            </Button>
           ))}
         </div>
       )}

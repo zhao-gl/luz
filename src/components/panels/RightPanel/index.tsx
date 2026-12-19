@@ -1,6 +1,7 @@
 import { Icon } from "../../common/Icon";
 import { useAppStore } from "@/store/useAppStore";
 import type { RightPanelTab } from "@/types";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import style from "./style.module.less";
 
 const TABS: { id: RightPanelTab; icon: string; title: string }[] = [
@@ -26,18 +27,15 @@ export function RightPanel() {
 
   return (
     <aside className={`${style.rightpanel}`} data-island-panel="rightpanel" aria-label="右侧面板">
-      <div className={`${style["rp-tabs"]}`}>
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            className={`${style["rp-tab"]} ${rightTab === t.id ? style.active : ""}`}
-            title={t.title}
-            onClick={() => setRightTab(t.id)}
-          >
-            <Icon name={t.icon} size={15} />
-          </button>
-        ))}
-      </div>
+      <Tabs value={rightTab} onValueChange={(value) => setRightTab(value as RightPanelTab)} className={`${style["right-tabs"]}`}>
+        <TabsList variant="line" className={`${style["rp-tabs"]}`}>
+          {TABS.map((t) => (
+            <TabsTrigger key={t.id} value={t.id} className={`${style["rp-tab"]}`} title={t.title}>
+              <Icon name={t.icon} size={15} />
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
       <div className={`${style["rp-body"]}`}>
         {rightTab === "outline" && (
           <>

@@ -15,7 +15,7 @@
 .rename-cancel:hover { background: var(--bg-hover); color: var(--fg); }
 .rename-confirm { background: var(--accent); color: white; }
 .rename-confirm:hover { filter: brightness(1.08); }
-.settings-win { width: min(100%, 780px); height: min(100%, 600px); min-height: 0; display: grid; grid-template-columns: 160px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); background: var(--bg-panel); border: 1px solid var(--bd); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; animation: pop .18s ease-out; }
+.settings-win { width: min(100%, 780px); max-width: min(100%, 780px) !important; height: min(100%, 600px); min-height: 0; display: grid; grid-template-columns: 160px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); background: var(--bg-panel); border: 1px solid var(--bd); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; animation: pop .18s ease-out; }
 .settings-top { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; background: var(--bg-sidebar); border-bottom: 1px solid var(--bd-soft); }
 .settings-heading, .settings-actions { display: flex; align-items: center; gap: 10px; }
 .settings-heading h2 { margin: 0; font-size: 16px; font-weight: 650; }
@@ -52,7 +52,7 @@
 .seg { display: inline-flex; padding: 3px; border: 1px solid var(--bd); border-radius: 9px; background: var(--bg-main); gap: 2px; }
 .seg button { display: flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 6px; font-size: 12px; color: var(--fg-2); }
 .seg button:hover { color: var(--fg); }
-.seg button.active { background: var(--bg-elev); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.seg button[aria-pressed="true"] { background: var(--bg-elev); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .set-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 12px 0; border-bottom: 1px solid var(--bd-soft); }
 .set-row:last-child { border-bottom: 0; }
 .set-row-label { font-size: 12.5px; color: var(--fg); }
@@ -67,6 +67,9 @@
 .toggle.on { background: var(--accent); }
 .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: .2s; }
 .toggle.on::after { left: 17px; }
+.plugin-item [data-slot="switch"][data-state="unchecked"] { background: var(--bd); }
+.plugin-item [data-slot="switch"][data-state="checked"] { background: var(--accent); }
+.plugin-item [data-slot="switch"][data-state="checked"] > [data-slot="switch-thumb"] { transform: translateX(14px); }
 
 /* ============================ SETTINGS: STORAGE PATH ============================ */
 .set-path {

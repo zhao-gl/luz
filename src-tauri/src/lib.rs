@@ -25,7 +25,7 @@ pub fn run() {
             commands::vault::list_notes,
             commands::vault::read_note,
             commands::vault::write_note,
-            commands::vault::trash_entry,
+            commands::vault::delete_entry,
             commands::vault::rename_entry,
             commands::vault::create_note,
             commands::vault::create_folder,

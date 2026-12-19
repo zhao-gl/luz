@@ -22,4 +22,20 @@
 .tree-children.collapsed { display: none; }
 .side-foot { height: 32px; flex-shrink: 0; border-top: 1px solid var(--bd-soft); display: flex; align-items: center; justify-content: space-between; padding: 0 14px; font-size: 11px; line-height: 1; color: var(--fg-3); }
 
+.delete-overlay { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; background: rgba(0, 0, 0, .42); backdrop-filter: blur(4px); }
+.delete-dialog { width: min(100%, 360px); max-width: min(100%, 360px) !important; padding: 24px !important; border: 1px solid var(--bd); border-radius: 16px; background: var(--bg-panel); box-shadow: var(--shadow); color: var(--fg); animation: delete-pop .16s ease-out; }
+.delete-icon { width: 36px; height: 36px; display: grid; place-items: center; margin: 0 0 2px; border-radius: 10px; background: color-mix(in srgb, var(--rose) 14%, transparent); color: var(--rose); }
+.delete-dialog h2 { margin: 0 0 9px; font-size: 16px; font-weight: 650; }
+.delete-message { margin: 0; overflow: hidden; color: var(--fg-2); font-size: 13px; line-height: 1.5; text-overflow: ellipsis; white-space: normal; }
+.delete-actions { display: flex; justify-content: flex-end; gap: 8px; margin: 0 -24px -24px !important; padding: 14px 24px !important; border-top: 1px solid var(--bd-soft); background: var(--bg-sidebar); }
+.delete-actions [data-slot="alert-dialog-cancel"],
+.delete-actions [data-slot="alert-dialog-action"] { min-width: 72px; }
+.delete-cancel, .delete-confirm { height: 32px; padding: 0 14px; border: 1px solid var(--bd); border-radius: 7px; font: inherit; font-size: 12px; cursor: pointer; }
+.delete-cancel { background: var(--bg-hover); color: var(--fg-2); }
+.delete-confirm { border-color: transparent; background: var(--rose); color: #fff; }
+.delete-cancel:hover { color: var(--fg); }
+.delete-confirm:hover { filter: brightness(1.08); }
+.delete-cancel:focus-visible, .delete-confirm:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@keyframes delete-pop { from { opacity: 0; transform: translateY(5px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
 

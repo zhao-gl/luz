@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { MouseEvent } from "react";
-import { Group, Panel, Separator, useGroupRef, usePanelRef } from "react-resizable-panels";
+import { Group, Panel, useGroupRef, usePanelRef } from "react-resizable-panels";
 import { Titlebar } from "./components/layout/Titlebar";
 import { ActivityRail } from "./components/layout/ActivityRail";
 import { FileTree } from "./components/sidebar/FileTree";
@@ -14,6 +14,7 @@ import { ContextMenu } from "./components/overlays/ContextMenu";
 import { useAppStore } from "./store/useAppStore";
 import { useGlobalShortcuts } from "./hooks/useGlobalShortcuts";
 import { readPanelLayout } from "./utils/panelLayout";
+import { Separator } from "@/components/ui/separator";
 import style from "./style.module.less";
 
 /** 侧栏与右侧面板的最小宽度，拖拽收窄到这里就停住。 */
@@ -119,11 +120,11 @@ export default function App() {
           <Panel id="rail" className={`${style["workspace-panel"]}`} defaultSize="52px" minSize="52px" maxSize="52px" disabled>
             <ActivityRail />
           </Panel>
-          <Separator className={`${style["panel-resize-separator"]}`} />
+          <PanelResizeSeparator />
           <Panel id="sidebar" className={`${style["workspace-panel"]}`} defaultSize="248px" minSize={SIDEBAR_MIN} maxSize="360px" collapsible panelRef={sidebarPanel}>
             <FileTree />
           </Panel>
-          <Separator className={`${style["panel-resize-separator"]}`} />
+          <PanelResizeSeparator />
           <Panel id="main" className={`${style["workspace-panel"]}`} minSize="240px">
             <main className={`${style.main}`}>
               <TabBar />
@@ -131,7 +132,7 @@ export default function App() {
               <StatusBar />
             </main>
           </Panel>
-          <Separator className={`${style["panel-resize-separator"]}`} />
+          <PanelResizeSeparator />
           <Panel id="right" className={`${style["workspace-panel"]}`} defaultSize="280px" minSize={RIGHT_MIN} maxSize="380px" collapsible panelRef={rightPanel}>
             <RightPanel />
           </Panel>
@@ -142,4 +143,9 @@ export default function App() {
       <ContextMenu />
     </div>
   );
+}
+
+/** 将 shadcn/ui 分隔线封装为可拖拽面板之间的布局分隔点。 */
+function PanelResizeSeparator() {
+  return <Separator orientation="vertical" className={style["panel-resize-separator"]} />;
 }

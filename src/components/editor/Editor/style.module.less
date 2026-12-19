@@ -17,9 +17,9 @@
 .em-btn:hover { color: var(--fg); }
 .em-btn.active { background: var(--bg-elev); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
 /* 即时编辑沿用正文宽度、应用配色和外层滚动区。 */
-.live-editor { min-height: 100%; display: flex; flex-direction: column; }
+.live-editor { min-height: 60vh; display: flex; flex-direction: column; }
 .live-editor-status { color: var(--fg-2); margin: 0 0 12px; }
-.live-editor-host { flex: 1; min-height: 100%; display: flex; flex-direction: column; }
+.live-editor-host { flex: 1; min-height: 60vh; display: flex; flex-direction: column; }
 .live-editor :global(.vditor) {
   --panel-background-color: var(--bg-panel);
   --textarea-background-color: var(--bg-main);
@@ -28,11 +28,11 @@
   flex: 1; min-height: 100%; display: flex; flex-direction: column; border: 0; background: transparent;
 }
 .live-editor :global(.vditor-toolbar) { display: none !important; }
-.live-editor :global(.vditor-ir) { flex: 1; min-height: 0; overflow: visible; }
+.live-editor :global(.vditor-ir) { flex: 1; min-height: 60vh; overflow: visible; }
 .live-editor :global(.vditor-ir) > :global(.vditor-reset) {
-  min-height: 0; padding: 0 0 50vh !important; background: transparent;
+  box-sizing: border-box; min-height: 60vh; padding: 0 0 12vh !important; background: transparent;
   color: var(--fg); font-family: var(--font-ui); font-size: 14px; line-height: 1.85;
-  white-space: pre-wrap;
+  white-space: pre-wrap; cursor: text;
 }
 /* 隐藏 Vditor 即时渲染模式自带的 H1/H2 等 Markdown 标记，避免与应用正文样式重叠。 */
 .live-editor :global(.vditor-ir .vditor-reset > h1::before),

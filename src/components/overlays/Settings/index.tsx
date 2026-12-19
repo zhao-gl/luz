@@ -2,6 +2,10 @@ import { Icon } from "../../common/Icon";
 import { useAppStore } from "@/store/useAppStore";
 import { isTauri } from "@/core/ipc";
 import type { LayoutMode } from "@/types";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import style from "./style.module.less";
 
 const SECTIONS = [
@@ -16,11 +20,11 @@ function LayoutCard({ mode, title, desc }: { mode: LayoutMode; title: string; de
   const layout = useAppStore((s) => s.layout);
   const setLayout = useAppStore((s) => s.setLayout);
   return (
-    <button className={`${style["layout-card"]} ${layout === mode ? style.active : ""}`} data-layout={mode} aria-pressed={layout === mode} onClick={() => setLayout(mode)}>
+    <Button variant="ghost" className={`${style["layout-card"]} !h-auto items-stretch ${layout === mode ? style.active : ""}`} data-layout={mode} aria-pressed={layout === mode} onClick={() => setLayout(mode)}>
       <div className={`${style["layout-thumb"]}`}><span className={`${style["lt-rail"]}`} /><span className={`${style["lt-side"]}`} /><span className={`${style["lt-main"]}`}><i /><i /><i /></span></div>
       <div className={`${style["layout-name"]}`}>{title}<span className={`${style["layout-check"]}`}>{layout === mode && <Icon name="check" size={13} />}</span></div>
       <div className={`${style["layout-desc"]}`}>{desc}</div>
-    </button>
+    </Button>
   );
 }
 
@@ -56,20 +60,20 @@ export function Settings() {
   if (!open) return null;
 
   return (
-    <div className={`${style["settings-overlay"]}`} onMouseDown={(e) => { if (e.target === e.currentTarget) setSettings(false); }}>
-      <div className={`${style["settings-win"]}`} role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <Dialog open={open} onOpenChange={setSettings}>
+      <DialogContent showCloseButton={false} className={`${style["settings-win"]} !max-w-[780px] p-0`}>
         <header className={`${style["settings-top"]}`}>
           <div className={`${style["settings-heading"]}`}><span className={`${style["settings-icon"]}`}><Icon name="settings" size={17} /></span><h2 id="settings-title">设置</h2></div>
           <div className={`${style["settings-actions"]}`}>
             <kbd>Esc</kbd>
-            <button className={`${style["settings-close"]}`} title="关闭设置 (Esc)" aria-label="关闭设置" autoFocus onClick={() => setSettings(false)}><Icon name="x" size={18} /></button>
+            <Button variant="ghost" size="icon" className={`${style["settings-close"]}`} title="关闭设置 (Esc)" aria-label="关闭设置" autoFocus onClick={() => setSettings(false)}><Icon name="x" size={18} /></Button>
           </div>
         </header>
         <nav className={`${style["settings-nav"]}`} aria-label="设置分类">
           {SECTIONS.map((s) => (
-            <button key={s.id} className={`${style["set-nav-item"]} ${section === s.id ? style.active : ""}`} aria-current={section === s.id ? "true" : undefined} onClick={() => setSettings(true, s.id)}>
+            <Button variant="ghost" size="sm" key={s.id} className={`${style["set-nav-item"]} ${section === s.id ? style.active : ""}`} aria-current={section === s.id ? "true" : undefined} onClick={() => setSettings(true, s.id)}>
               <Icon name={s.icon} size={15} />{s.name}
-            </button>
+            </Button>
           ))}
         </nav>
         <div className={`${style["settings-content"]}`}>
@@ -88,8 +92,8 @@ export function Settings() {
                 <div className={`${style["set-section"]}`}>
                   <p className={`${style["set-section-title"]}`}>主题</p>
                   <div className={`${style.seg}`}>
-                    <button className={theme === "dark" ? "active" : ""} aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}><Icon name="moon" size={14} />深色</button>
-                    <button className={theme === "light" ? "active" : ""} aria-pressed={theme === "light"} onClick={() => setTheme("light")}><Icon name="sun" size={14} />浅色</button>
+                    <Button variant="ghost" size="sm" className={theme === "dark" ? "active" : ""} aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}><Icon name="moon" size={14} />深色</Button>
+                    <Button variant="ghost" size="sm" className={theme === "light" ? "active" : ""} aria-pressed={theme === "light"} onClick={() => setTheme("light")}><Icon name="sun" size={14} />浅色</Button>
                   </div>
                 </div>
                 <div className={`${style["set-section"]}`}>
@@ -98,9 +102,9 @@ export function Settings() {
                   <div className={`${style["set-path"]}`}>
                     <Icon name="folder" size={15} />
                     <span className={`${style["set-path-val"]}`} title={vaultRoot}>{vaultRoot || "—"}</span>
-                    <button className={`${style["btn-ghost"]}`} onClick={() => void pickVault()}>
+                    <Button variant="outline" size="sm" className={`${style["btn-ghost"]}`} onClick={() => void pickVault()}>
                       <Icon name="folder" size={13} />更改位置
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </>
@@ -108,8 +112,8 @@ export function Settings() {
             {section === "editor" && (
               <div className={`${style["set-section"]}`}>
                 <p className={`${style["set-section-title"]}`}>编辑体验</p>
-                <div className={`${style["set-row"]}`}><div><div className={`${style["set-row-label"]}`}>Rust 解析内核</div><div className={`${style["set-row-desc"]}`}>Markdown 解析与渲染在 Rust 侧完成</div></div><span className={`${style.pill} ${style.green}`}>已启用</span></div>
-                <div className={`${style["set-row"]}`}><div><div className={`${style["set-row-label"]}`}>自动保存</div><div className={`${style["set-row-desc"]}`}>停止输入 400ms 后写入磁盘</div></div><span className={`${style.pill} ${style.green}`}>已启用</span></div>
+                <div className={`${style["set-row"]}`}><div><div className={`${style["set-row-label"]}`}>Rust 解析内核</div><div className={`${style["set-row-desc"]}`}>Markdown 解析与渲染在 Rust 侧完成</div></div><Badge className={`${style.pill} ${style.green}`}>已启用</Badge></div>
+                <div className={`${style["set-row"]}`}><div><div className={`${style["set-row-label"]}`}>自动保存</div><div className={`${style["set-row-desc"]}`}>停止输入 400ms 后写入磁盘</div></div><Badge className={`${style.pill} ${style.green}`}>已启用</Badge></div>
                 <div className={`${style["set-row"]}`}><div><div className={`${style["set-row-label"]}`}>字体</div><div className={`${style["set-row-desc"]}`}>正文与代码区分</div></div><span style={{ fontSize: 11.5, color: "var(--fg-2)" }}>Inter / JetBrains Mono</span></div>
               </div>
             )}
@@ -117,7 +121,7 @@ export function Settings() {
               <div className={`${style["set-section"]}`}>
                 <p className={`${style["set-section-title"]}`}>插件</p>
                 <p className={`${style["set-section-desc"]}`}>插件位于 Vault/.lumen/plugins/，通过 manifest.json 声明扩展点。</p>
-                <button className={`${style["btn-ghost"]} ${style["set-rescan"]}`} onClick={loadPlugins}>重新扫描插件</button>
+                <Button variant="outline" size="sm" className={`${style["btn-ghost"]} ${style["set-rescan"]}`} onClick={loadPlugins}>重新扫描插件</Button>
                 {plugins.map((p) => (
                   <div className={`${style["plugin-item"]}`} key={p.id}>
                     <Icon name="puzzle" size={18} />
@@ -125,7 +129,7 @@ export function Settings() {
                       <div className={`${style["plugin-name"]}`}>{p.name} <span style={{ color: "var(--fg-3)", fontWeight: 400 }}>v{p.version}</span></div>
                       <div className={`${style["plugin-desc"]}`}>{p.description || p.id}</div>
                     </div>
-                    <button className={`${style.toggle} ${p.enabled ? style.on : ""}`} role="switch" aria-label={p.name} aria-checked={p.enabled} onClick={() => togglePlugin(p.id, !p.enabled)} />
+                    <Switch checked={p.enabled} aria-label={p.name} onCheckedChange={(checked) => togglePlugin(p.id, checked)} />
                   </div>
                 ))}
                 {!plugins.length && <div style={{ fontSize: 12, color: "var(--fg-3)" }}>未发现插件</div>}
@@ -142,7 +146,7 @@ export function Settings() {
           </div>
           <div className={`${style["set-foot"]}`}><span>更改自动保存</span><span>Luz v0.1.0</span></div>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

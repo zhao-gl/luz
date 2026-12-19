@@ -24,10 +24,10 @@ pub fn write_note(path: String, content: String) -> Result<Note, String> {
     vault.write(&path, &content).map_err(|e| e.to_string())
 }
 
-/// 将指定项目移入回收目录，供文件树的删除操作调用。
+/// 直接删除指定项目，供文件树的删除操作调用。
 #[tauri::command]
-pub fn trash_entry(path: String, kind: NodeKind) -> Result<(), String> {
-    state().vault.write().trash(&path, kind).map_err(|e| e.to_string())
+pub fn delete_entry(path: String, kind: NodeKind) -> Result<(), String> {
+    state().vault.write().delete(&path, kind).map_err(|e| e.to_string())
 }
 
 #[tauri::command]

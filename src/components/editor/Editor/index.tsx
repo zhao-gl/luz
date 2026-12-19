@@ -3,6 +3,8 @@ import { Icon } from "../../common/Icon";
 import { LivePreview } from "../LivePreview";
 import { useAppStore } from "@/store/useAppStore";
 import type { EditorMode } from "@/types";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import style from "./style.module.less";
 
 const MODES: { id: EditorMode; icon: string; hint: string }[] = [
@@ -79,7 +81,9 @@ export function Editor() {
     <div className={`${style["editor-wrap"]}`}>
       <div className={`${style["editor-mode-switch"]}`} role="tablist" aria-label="编辑模式">
         {MODES.map((m) => (
-          <button
+          <Button
+            variant="ghost"
+            size="icon-sm"
             key={m.id}
             role="tab"
             aria-selected={editorMode === m.id}
@@ -88,14 +92,14 @@ export function Editor() {
             onClick={() => setEditorMode(m.id)}
           >
             <Icon name={m.icon} size={13} />
-          </button>
+          </Button>
         ))}
       </div>
 
       <div className={`${style["editor-scroll"]}`}>
         <article className={`${style.doc}`}>
           {editorMode === "source" && (
-            <textarea
+            <Textarea
               className={`${style["editor-textarea"]}`}
               value={draft}
               autoFocus

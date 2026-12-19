@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../../common/Icon";
 import { useAppStore } from "@/store/useAppStore";
+import { Button } from "@/components/ui/button";
 import style from "./style.module.less";
 
 /** 显示可横向滚动的笔记标签，并固定新建按钮。 */
@@ -72,22 +73,26 @@ export function TabBar() {
             <Icon name="file" size={14} />
             <span className={`${style["tab-label"]}`}>{tab.title}</span>
             <span className={`${style.unsaved}`} />
-            <button
+            <Button
+              variant="ghost"
+              size="icon-sm"
               className={`${style["tab-x"]}`}
               title="关闭"
               onClick={(e) => { e.stopPropagation(); closeTab(tab.path); }}
             >
               <Icon name="x" size={11} />
-            </button>
+            </Button>
           </div>
         ))}
-        <button
+        <Button
+          variant="ghost"
+          size="icon-sm"
           className={`${style["tab-add"]}`}
           title="新建笔记 (⌘N)"
           onClick={() => void createNote()}
         >
           <Icon name="plus" size={14} />
-        </button>
+        </Button>
       </div>
       {scrollRatio < 1 && (
         <div className={`${style["scroll-indicator"]}`} aria-hidden="true">

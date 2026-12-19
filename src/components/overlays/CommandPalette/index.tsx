@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "../../common/Icon";
 import { useAppStore } from "@/store/useAppStore";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import style from "./style.module.less";
 
 interface Command { id: string; title: string; icon: string; hint?: string; run: () => void }
@@ -42,11 +44,11 @@ export function CommandPalette() {
   };
 
   return (
-    <div className={`${style.overlay}`} onMouseDown={(e) => { if (e.target === e.currentTarget) setPalette(false); }}>
-      <div className={`${style.palette}`} role="dialog" aria-modal="true">
+    <Dialog open={open} onOpenChange={setPalette}>
+      <DialogContent showCloseButton={false} className={`${style.palette} !max-w-[570px] p-0`}>
         <div className={`${style["pal-input"]}`}>
           <Icon name="search" />
-          <input
+          <Input
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -79,7 +81,7 @@ export function CommandPalette() {
         <div className={`${style["pal-foot"]}`}>
           <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>↵</kbd> 执行</span><span><kbd>esc</kbd> 关闭</span>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

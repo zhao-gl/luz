@@ -45,7 +45,7 @@ interface AppState {
   updateContent: (path: string, content: string) => Promise<void>;
   createNote: (folder?: string) => Promise<void>;
   createFolder: (folder?: string) => Promise<void>;
-  trashEntry: (path: string, kind: VaultNode["kind"]) => Promise<void>;
+  deleteEntry: (path: string, kind: VaultNode["kind"]) => Promise<void>;
   renameEntry: (path: string, kind: VaultNode["kind"], name: string) => Promise<void>;
   runSearch: (q: string) => Promise<void>;
   setTheme: (t: Theme) => void;
@@ -168,22 +168,22 @@ export const useAppStore = create<AppState>((set, get) => ({
     } catch (err) { console.error("create folder failed:", err); }
   },
 
-  /** 回收条目后同步文件树、打开的标签和右侧面板。 */
-  trashEntry: async (path, kind) => {
+  /** 直接删除条目，并同步文件树、打开的标签和右侧面板。 */
+  deleteEntry: async (path, kind) => {
     const inside = (candidate: string) => candidate === path || (kind === "folder" && candidate.startsWith(`${path}/`));
-    await ipc.trashEntry(path, kind);
+    await ipc.deleteEntry(path, kind);
+    const [tree, notes] = await Promise.all([ipc.listTree(), ipc.listNotes()]);
     const current = get();
     const tabs = current.tabs.filter((tab) => !inside(tab.path));
     const removedActive = current.activePath !== null && inside(current.activePath);
     set({
+      tree,
       tabs,
-      notes: current.notes.filter((note) => !inside(note.path)),
+      notes,
       backlinks: removedActive ? [] : current.backlinks.filter((link) => !inside(link.path)),
       searchResult: null,
       ...(removedActive ? { activePath: null, rendered: null } : {}),
     });
-    const tree = await ipc.listTree();
-    set({ tree });
     const next = tabs.at(-1)?.path;
     if (removedActive && next && get().activePath === null) await get().openNote(next);
   },

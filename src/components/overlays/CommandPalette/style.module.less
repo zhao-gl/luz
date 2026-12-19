@@ -1,6 +1,6 @@
 /* ============================ OVERLAYS ============================ */
 .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.52); backdrop-filter: blur(3px); display: flex; justify-content: center; align-items: flex-start; padding-top: 13vh; z-index: 60; }
-.palette { width: min(570px, 92vw); background: var(--bg-panel); border: 1px solid var(--bd); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; animation: pop .16s ease-out; }
+.palette { width: min(570px, 92vw); max-width: min(570px, 92vw) !important; background: var(--bg-panel); border: 1px solid var(--bd); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; animation: pop .16s ease-out; }
 @keyframes pop { from { opacity: 0; transform: translateY(-8px) scale(.985); } to { opacity: 1; transform: none; } }
 .pal-input { display: flex; align-items: center; gap: 11px; padding: 14px 16px; border-bottom: 1px solid var(--bd-soft); color: var(--accent-2); }
 .pal-input input { flex: 1; border: 0; outline: 0; background: none; color: var(--fg); font-size: 15px; }

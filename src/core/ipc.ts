@@ -27,6 +27,12 @@ const MOCK_NOTES: Note[] = [
 
 const MOCK_EXTRA_FOLDERS: string[] = [];
 let MOCK_VAULT_ROOT = "~/Luz (browser mock)";
+const MOCK_PLUGINS: PluginInfo[] = [{
+  id: "luz.example.hello", name: "Hello Luz (示例)", version: "0.1.0",
+  description: "演示插件结构：向命令面板贡献一个命令。", author: "Luz",
+  enabled: false, status: "disabled", contributions: [{ type: "command", id: "hello.world", title: "Hello World" }],
+  path: ".lumen/plugins/luz.example.hello",
+}];
 
 function mockTree(): VaultNode[] {
   const folders = new Map<string, VaultNode>();
@@ -127,8 +133,8 @@ const mock = {
   createFolder: async (path: string) => {
     if (!MOCK_EXTRA_FOLDERS.includes(path)) MOCK_EXTRA_FOLDERS.push(path);
   },
-  /** 在浏览器预览中移除指定文件，或整个文件夹的预览数据。 */
-  trashEntry: async (path: string, kind: VaultNode["kind"]) => {
+  /** 在浏览器预览中直接删除指定文件或整个文件夹的预览数据。 */
+  deleteEntry: async (path: string, kind: VaultNode["kind"]) => {
     const inside = (candidate: string) => candidate === path || (kind === "folder" && candidate.startsWith(`${path}/`));
     MOCK_NOTES.splice(0, MOCK_NOTES.length, ...MOCK_NOTES.filter((note) => !inside(note.path)));
     MOCK_EXTRA_FOLDERS.splice(0, MOCK_EXTRA_FOLDERS.length, ...MOCK_EXTRA_FOLDERS.filter((folder) => !inside(folder)));
@@ -164,16 +170,11 @@ const mock = {
   }),
   backlinks: async (title: string) => MOCK_NOTES.filter((n) => n.content.includes(`[[${title}]]`))
     .map((n) => ({ path: n.path, title: n.title, preview: n.content.slice(0, 100) })),
-  listPlugins: async (): Promise<PluginInfo[]> => [{
-    id: "luz.example.hello", name: "Hello Luz (示例)", version: "0.1.0",
-    description: "演示插件结构：向命令面板贡献一个命令。", author: "Luz",
-    enabled: false, status: "disabled", contributions: [{ type: "command", id: "hello.world", title: "Hello World" }],
-    path: ".lumen/plugins/luz.example.hello",
-  }],
+  listPlugins: async (): Promise<PluginInfo[]> => MOCK_PLUGINS.map((plugin) => ({ ...plugin, contributions: [...plugin.contributions] })),
   setPluginEnabled: async (id: string, enabled: boolean) => {
-    const p = (await mock.listPlugins())[0];
-    if (p.id === id) { p.enabled = enabled; p.status = enabled ? "loaded" : "disabled"; }
-    return p;
+    const plugin = MOCK_PLUGINS.find((item) => item.id === id);
+    if (plugin) { plugin.enabled = enabled; plugin.status = enabled ? "loaded" : "disabled"; }
+    return plugin ? { ...plugin, contributions: [...plugin.contributions] } : null;
   },
   pluginContributions: async () => [],
   rescanPlugins: async () => mock.listPlugins(),
@@ -186,8 +187,8 @@ const tauriIpc = {
   writeNote: (path: string, content: string) => invoke<Note>("write_note", { path, content }),
   createNote: (path: string, content?: string) => invoke<Note>("create_note", { path, content }),
   createFolder: (path: string) => invoke<void>("create_folder", { path }),
-  /** 请求桌面端回收库内的文件或文件夹。 */
-  trashEntry: (path: string, kind: VaultNode["kind"]) => invoke<void>("trash_entry", { path, kind }),
+  /** 请求桌面端直接删除库内的文件或文件夹。 */
+  deleteEntry: (path: string, kind: VaultNode["kind"]) => invoke<void>("delete_entry", { path, kind }),
   renameEntry: (path: string, kind: VaultNode["kind"], name: string) => invoke<string>("rename_entry", { path, kind, name }),
   vaultRoot: () => invoke<string>("vault_root"),
   setVaultRoot: (path: string) => invoke<string>("set_vault_root", { path }),

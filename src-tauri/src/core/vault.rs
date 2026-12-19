@@ -66,7 +66,7 @@ impl Vault {
         }
         let mut vault = Self { root, cache: HashMap::new() };
         vault.scan()?;
-        if vault.cache.is_empty() && !vault.root.join(".lumen/trash").exists() {
+        if vault.cache.is_empty() {
         let _ = vault.write("00 Inbox/欢迎使用 Luz.md", SEED_NOTE);
             let _ = vault.write("01 Projects/产品设计规范.md", SEED_PROJECT);
         }
@@ -267,8 +267,8 @@ impl Vault {
         self.write(rel, content)
     }
 
-    /// 将笔记或文件夹移入库内的回收目录，并移除受影响的缓存项。
-    pub fn trash(&mut self, rel: &str, kind: NodeKind) -> Result<()> {
+    /// 直接删除笔记或文件夹，并移除受影响的缓存项。
+    pub fn delete(&mut self, rel: &str, kind: NodeKind) -> Result<()> {
         let path = Path::new(rel);
         if rel.is_empty() || rel.contains('\\') || path.components().any(|part| {
             !matches!(part, Component::Normal(name) if !name.to_string_lossy().starts_with('.'))
@@ -285,29 +285,9 @@ impl Vault {
         if !valid_kind || !source.starts_with(&root) {
             return Err(VaultError::InvalidPath);
         }
-
-        let mut trash = root;
-        for name in [".lumen", "trash"] {
-            trash.push(name);
-            match fs::create_dir(&trash) {
-                Ok(()) => {},
-                Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => {},
-                Err(err) => return Err(err.into()),
-            }
-            if !fs::symlink_metadata(&trash)?.is_dir() || trash.canonicalize()? != trash {
-                return Err(VaultError::InvalidPath);
-            }
-        }
-
-        let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
-            .unwrap_or_default().as_nanos();
-        let batch = trash.join(stamp.to_string());
-        let destination = batch.join(path);
-        fs::create_dir(&batch)?;
-        if let Err(err) = fs::create_dir_all(destination.parent().ok_or(VaultError::InvalidPath)?)
-            .and_then(|_| fs::rename(&source, &destination)) {
-            let _ = fs::remove_dir_all(&batch);
-            return Err(err.into());
+        match kind {
+            NodeKind::File => fs::remove_file(&source)?,
+            NodeKind::Folder => fs::remove_dir_all(&source)?,
         }
         self.cache.retain(|key, _| key != rel && !(kind == NodeKind::Folder && Path::new(key).starts_with(path)));
         Ok(())

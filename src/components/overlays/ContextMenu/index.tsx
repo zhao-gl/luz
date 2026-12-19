@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Icon } from "../../common/Icon";
 import { useAppStore } from "@/store/useAppStore";
+import { Button } from "@/components/ui/button";
 import style from "./style.module.less";
 
 export function ContextMenu() {
@@ -10,7 +11,7 @@ export function ContextMenu() {
   useEffect(() => {
     if (!menu) return;
     const onDown = (e: MouseEvent) => {
-      if (!(e.target as HTMLElement).closest(".ctx-menu")) close();
+      if (!(e.target as HTMLElement).closest("[data-context-menu]")) close();
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
@@ -32,6 +33,7 @@ export function ContextMenu() {
   return (
     <div
       className={`${style["ctx-menu"]}`}
+      data-context-menu="true"
       role="menu"
       style={{ left, top }}
       onContextMenu={(e) => e.preventDefault()}
@@ -40,9 +42,11 @@ export function ContextMenu() {
         item.divider ? (
           <div className={`${style["ctx-sep"]}`} key={`div-${i}`} />
         ) : (
-          <button
+          <Button
+            variant={item.danger ? "destructive" : "ghost"}
+            size="sm"
             key={item.label ?? i}
-            className={`${style["ctx-item"]} ${item.danger ? style.danger : ""}`}
+            className={`${style["ctx-item"]} justify-start ${item.danger ? style.danger : ""}`}
             role="menuitem"
             onClick={() => {
               close();
@@ -51,7 +55,7 @@ export function ContextMenu() {
           >
             {item.icon ? <Icon name={item.icon} size={14} /> : <span style={{ width: 14 }} />}
             <span>{item.label}</span>
-          </button>
+          </Button>
         )
       )}
     </div>

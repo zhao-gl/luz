@@ -48,6 +48,9 @@ html[data-layout="island"] .titlebar { background: transparent; border-bottom: 0
 html[data-layout="island"] .workspace { padding: 6px; gap: 6px; background: #121215; }
 html[data-layout="island"][data-theme="light"] .workspace { background: #e8e8ee; }
 html[data-layout="island"] .workspace-panels { column-gap: 3px; }
+html[data-layout="island"] .workspace-panels > [data-slot="separator"][data-orientation="vertical"] {
+  background: transparent !important;
+}
 html[data-layout="island"] [data-island-panel="rail"],
 html[data-layout="island"] [data-island-panel="sidebar"],
 html[data-layout="island"] .main,
