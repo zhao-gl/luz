@@ -2,7 +2,6 @@
 /dist/
 *.tsbuildinfo
 /src-tauri/target/
-/public/vditor/
 /.openidea/
 
 .env

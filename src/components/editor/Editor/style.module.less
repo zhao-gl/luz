@@ -16,49 +16,25 @@
 .em-btn { display: flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 5px; font-size: 11.5px; color: var(--fg-3); transition: background .15s, color .15s; white-space: nowrap; }
 .em-btn:hover { color: var(--fg); }
 .em-btn.active { background: var(--bg-elev); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
-/* 即时编辑沿用正文宽度、应用配色和外层滚动区。 */
-.live-editor { min-height: 60vh; display: flex; flex-direction: column; }
-.live-editor-status { color: var(--fg-2); margin: 0 0 12px; }
-.live-editor-host { flex: 1; min-height: 60vh; display: flex; flex-direction: column; }
-.live-editor :global(.vditor) {
-  --panel-background-color: var(--bg-panel);
-  --textarea-background-color: var(--bg-main);
-  --textarea-text-color: var(--fg);
-  --border-color: var(--bd-soft);
-  flex: 1; min-height: 100%; display: flex; flex-direction: column; border: 0; background: transparent;
+/* CodeMirror 编辑器沿用应用正文宽度、字体和当前主题。 */
+.live-editor-host { flex: 1; height: 100%; min-height: 0; display: flex; flex-direction: column; }
+.live-editor-host :global(.cm-editor) {
+  flex: 1; height: 100%; min-height: 0; background: transparent; color: var(--fg) !important; font-size: 14px !important;
 }
-.live-editor :global(.vditor-toolbar) { display: none !important; }
-.live-editor :global(.vditor-ir) { flex: 1; min-height: 60vh; overflow: visible; }
-.live-editor :global(.vditor-ir) > :global(.vditor-reset) {
-  box-sizing: border-box; min-height: 60vh; padding: 0 0 12vh !important; background: transparent;
-  color: var(--fg); font-family: var(--font-ui); font-size: 14px; line-height: 1.85;
-  white-space: pre-wrap; cursor: text;
-}
-/* 隐藏 Vditor 即时渲染模式自带的 H1/H2 等 Markdown 标记，避免与应用正文样式重叠。 */
-.live-editor :global(.vditor-ir .vditor-reset > h1::before),
-.live-editor :global(.vditor-ir .vditor-reset > h2::before),
-.live-editor :global(.vditor-ir .vditor-reset > h3::before),
-.live-editor :global(.vditor-ir .vditor-reset > h4::before),
-.live-editor :global(.vditor-ir .vditor-reset > h5::before),
-.live-editor :global(.vditor-ir .vditor-reset > h6::before) {
-  display: none;
-}
-.live-editor :global(.vditor-reset ol) { list-style-type: decimal; padding-left: 2em; }
-.live-editor :global(.vditor-reset ol li::marker) { color: var(--fg-2); }
-.slash-menu {
-  position: fixed; z-index: 60; width: 220px; max-height: 300px; overflow-y: auto;
-  padding: 5px; border: 1px solid var(--bd); border-radius: 9px;
-  background: var(--bg-panel); box-shadow: var(--shadow); animation: pop .12s ease-out;
-}
-.slash-item { width: 100%; display: flex; align-items: baseline; gap: 8px; padding: 8px 9px; border-radius: 6px; text-align: left; color: var(--fg-2); }
-.slash-item:hover, .slash-item.active { background: var(--accent-bg); color: var(--fg); }
-.slash-label { flex-shrink: 0; font-size: 12px; }
-.slash-description { overflow: hidden; color: var(--fg-3); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
-/* 正文开头的分隔线不占据编辑区顶部，标题直接从正文开始显示。 */
-.live-editor :global(.vditor-ir .vditor-reset hr:first-of-type),
+.live-editor-host :global(.cm-scroller) { flex: 1; height: 100%; font-family: var(--font-ui) !important; line-height: 1.85 !important; }
+.live-editor-host :global(.cm-content) { box-sizing: border-box; flex: 1; min-height: 100%; padding: 0 0 12vh !important; caret-color: var(--accent-2) !important; }
+.live-editor-host :global(.cm-line) { color: var(--fg-2) !important; line-height: 1.85 !important; }
+.live-editor-host :global(.cm-cursor), .live-editor-host :global(.cm-dropCursor) { border-left-color: var(--accent-2) !important; }
+.live-editor-host :global(.cm-selectionBackground), .live-editor-host :global(.cm-focused .cm-selectionBackground) { background: var(--accent-bg) !important; }
+.live-editor-host :global(.cm-tooltip-autocomplete) { background: var(--bg-panel) !important; border-color: var(--bd) !important; color: var(--fg) !important; }
+.live-editor-host :global(.cm-tooltip-autocomplete li[aria-selected]) { background: var(--accent-bg) !important; color: var(--fg) !important; }
+.live-editor-host :global(.cm-completionDetail) { color: var(--fg-3) !important; }
+/* 正文开头的分隔线不占据编辑区顶部。 */
 .doc-body > hr:first-child { display: none; }
-.live-editor :global(.vditor-reset a) { color: var(--accent-2); }
-.doc { max-width: 760px; min-height: 100%; margin: 0 auto; padding: 18px clamp(16px, 8cqi, 56px) 96px; }
+/* 正文开头的分隔线不占据编辑区顶部。 */
+.doc-body > hr:first-child { display: none; }
+.doc { max-width: 760px; min-height: 100%; margin: 0 auto; padding: 18px 32px 96px; display: flex; flex-direction: column; }
+.doc.editing { height: 100%; padding-bottom: 0; box-sizing: border-box; }
 .doc-icon { width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 18px; background: linear-gradient(145deg, rgba(167,139,250,.22), rgba(124,92,240,.08)); border: 1px solid rgba(167,139,250,.3); color: var(--accent-2); }
 .doc-body p { font-size: 14px; line-height: 1.92; color: var(--fg-2); margin: 0 0 16px; }
 .doc-body h1, .doc-body h2 { font-size: 20px; font-weight: 650; letter-spacing: -.015em; margin: 38px 0 14px; scroll-margin-top: 24px; }

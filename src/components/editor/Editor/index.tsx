@@ -97,7 +97,7 @@ export function Editor() {
       </div>
 
       <div className={`${style["editor-scroll"]}`}>
-        <article className={`${style.doc}`}>
+        <article className={`${style.doc} ${editorMode === "edit" ? style.editing : ""}`}>
           {editorMode === "source" && (
             <Textarea
               className={`${style["editor-textarea"]}`}

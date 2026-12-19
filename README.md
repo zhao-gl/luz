@@ -40,9 +40,7 @@ pnpm tauri build     # 打包
 
 ### 编辑模式
 
-「编辑」使用 Vditor 即时渲染，可在同一编辑区直接修改正文；「源码」保留对原始 Markdown 的精确控制，「展示」使用 Rust 解析结果。打开笔记不会自动改写原文；即时编辑后的保存可能按 Vditor 的规则整理部分空行和列表间距。
-
-`pnpm dev` 和 `pnpm build` 会从已安装的 Vditor 包生成本地运行资源，安装包中的编辑器也从应用内加载这些资源。
+「编辑」通过 `open-obs-editor` 包使用 CodeMirror 6 即时预览编辑器；该包从 `D:\zhao\projects\open-obs-editor` 构建，包含编辑器所需的 CodeMirror 运行时代码。「源码」保留对原始 Markdown 的精确控制，「展示」使用 Rust 解析结果。打开笔记不会自动改写原文，编辑器通过 `onChange` 将 Markdown 原文交给应用保存。
 
 ### 纯本地启动（不依赖 dev server）
 

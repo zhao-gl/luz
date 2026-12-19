@@ -65,7 +65,7 @@ export interface PluginInfo {
 
 export type LayoutMode = "island" | "classic";
 export type Theme = "dark" | "light";
-export type RightPanelTab = "outline" | "links" | "graph" | "info";
+export type RightPanelTab = "outline" | "links";
 export type EditorMode = "edit" | "source" | "preview";
 
 export interface CtxItem {

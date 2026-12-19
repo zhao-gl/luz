@@ -133,7 +133,7 @@ export default function App() {
             </main>
           </Panel>
           <PanelResizeSeparator />
-          <Panel id="right" className={`${style["workspace-panel"]}`} defaultSize="280px" minSize={RIGHT_MIN} maxSize="380px" collapsible panelRef={rightPanel}>
+          <Panel id="right" className={`${style["workspace-panel"]}`} defaultSize="30%" minSize={RIGHT_MIN} maxSize="560px" collapsible panelRef={rightPanel}>
             <RightPanel />
           </Panel>
         </Group>

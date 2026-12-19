@@ -1,7 +1,7 @@
 const SIDEBAR_MIN = 190;
 const SIDEBAR_MAX = 360;
 const RIGHT_PANEL_MIN = 220;
-const RIGHT_PANEL_MAX = 380;
+const RIGHT_PANEL_MAX = 560;
 
 /** 读取面板布局，并兼容旧版本保存的像素宽度。 */
 export function readPanelLayout(): Record<string, number> {
@@ -13,7 +13,7 @@ export function readPanelLayout(): Record<string, number> {
     }
     const width = Math.max(window.innerWidth, 900);
     const sidebar = clamp(Number(localStorage.getItem("lumen.sidebar.width")) || 248, SIDEBAR_MIN, SIDEBAR_MAX);
-    const right = clamp(Number(localStorage.getItem("lumen.rightpanel.width")) || 280, RIGHT_PANEL_MIN, RIGHT_PANEL_MAX);
+    const right = clamp(Number(localStorage.getItem("lumen.rightpanel.width")) || 520, RIGHT_PANEL_MIN, RIGHT_PANEL_MAX);
     const available = Math.max(width - 52, 1);
     const main = Math.max(available - sidebar - right, 240);
     const total = 52 + sidebar + main + right;

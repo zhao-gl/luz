@@ -6,7 +6,6 @@ import style from "./style.module.less";
 const ITEMS = [
   { id: "files", icon: "files", title: "文件" },
   { id: "search", icon: "search", title: "搜索" },
-  { id: "graph", icon: "graph", title: "关系图谱" },
   { id: "calendar", icon: "calendar", title: "日记" },
   { id: "tasks", icon: "task", title: "任务" },
   { id: "canvas", icon: "layers", title: "画布" },
@@ -18,8 +17,6 @@ export function ActivityRail() {
   const toggleSidebar = useAppStore((s) => s.toggleSidebar);
   const setPalette = useAppStore((s) => s.setPalette);
   const setSettings = useAppStore((s) => s.setSettings);
-  const setRightTab = useAppStore((s) => s.setRightTab);
-  const toggleRight = useAppStore((s) => s.toggleRight);
 
   const handle = (id: string) => {
     if (id === "search") {
@@ -28,10 +25,6 @@ export function ActivityRail() {
     }
     setActiveRail(id);
     if (id === "files") toggleSidebar();
-    if (id === "graph") {
-      setRightTab("graph");
-      if (useAppStore.getState().rightCollapsed) toggleRight();
-    }
   };
 
   return (
